@@ -1,5 +1,6 @@
 export default {
-  async fetch(request, env) {
+  // 到站数据缓存 20 秒：同一个站点的重复请求直接走 Cloudflare 边缘缓存，少打 LTA
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const pathname = url.pathname;
 
@@ -26,6 +27,11 @@ export default {
           },
         });
       }
+
+      const cache = caches.default;
+      const cacheKey = new Request(url.toString(), request);
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
 
       try {
         const res = await fetch(
@@ -63,12 +69,15 @@ export default {
           });
         }
 
-        return new Response(JSON.stringify(data), {
+        const response = new Response(JSON.stringify(data), {
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "public, max-age=20",
           },
         });
+        ctx.waitUntil(cache.put(cacheKey, response.clone()));
+        return response;
       } catch (err) {
         return new Response(JSON.stringify({ error: err.message }), {
           status: 502,
