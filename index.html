@@ -337,15 +337,16 @@
       /* 刷新按钮 */
       .route-refresh {
       margin-left: 10px;
+      padding: 8px;
       background: transparent;
       border: none;
+      box-shadow: none;
       color: #007bff;
       cursor: pointer;
       font-size: 14px;
       -webkit-tap-highlight-color: transparent;
       outline: none;
       border-radius: 0;
-      transition: transform 0.5s ease;
       }
       .route-refresh:active,
       .route-refresh:focus,
@@ -353,7 +354,7 @@
       background: transparent !important;
       color: #007bff !important; 
       }
-      .route-refresh.rotate { 
+      .route-refresh.rotate svg {
       animation: clickRotate 0.5s ease;
       }
       /* 营运时间表格 */
@@ -397,9 +398,11 @@
       animation: spin 5s linear infinite;
       display: inline-block;
       }
-      .route-refresh.loading { 
-      animation: spin 1s linear infinite; 
-      color: #0056b3; 
+      .route-refresh.loading {
+      color: #0056b3;
+      }
+      .route-refresh.loading svg {
+      animation: spin 1s linear infinite;
       }
       /* 其他元素 */
       #backBtn { 
