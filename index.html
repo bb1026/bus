@@ -178,7 +178,7 @@
       border-color: #dbe4ee;
       background-color: #fff;
       box-shadow: 0 1px 3px rgba(15, 31, 46, 0.06);
-      font-size: 15px;
+      font-size: 16px;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23999' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: 12px center;
@@ -521,7 +521,7 @@
       .transfer-fields { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .transfer-field { position: relative; }
       .transfer-field label { display: block; font-size: 13px; color: #5b6b7a; margin-bottom: 4px; }
-      .transfer-field input { width: 100%; box-sizing: border-box; padding: 9px 34px 9px 10px; border: 1px solid #dbe4ee; border-radius: 9px; font-size: 15px; }
+      .transfer-field input { width: 100%; box-sizing: border-box; padding: 9px 34px 9px 10px; border: 1px solid #dbe4ee; border-radius: 9px; font-size: 16px; }
       .transfer-input-wrap { position: relative; }
       .transfer-clear {
       position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
@@ -1852,7 +1852,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 12;
+          const APP_VERSION = 13;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
