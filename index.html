@@ -205,6 +205,22 @@
       color: #5b6b7a;
       font-size: 14px;
       }
+      /* 收藏拖动排序：把手在卡片右上角，按住拖动（手指和鼠标都支持） */
+      .busstop-header.has-drag-handle { position: relative; }
+      .busstop-header.has-drag-handle h3 { padding-right: 30px; }
+      .drag-handle {
+      position: absolute; top: 0; right: 0;
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: grab; color: #9aa7b4; border-radius: 6px;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      .drag-handle:active { cursor: grabbing; color: #007bff; background: #f2f7ff; }
+      .busstop-card.dragging { opacity: .9; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+      .drag-placeholder {
+      box-sizing: border-box;
+      border: 2px dashed #007bff; border-radius: 16px; background: #f2f7ff; margin-bottom: 12px;
+      }
       /* 巴士列表样式 */
       .bus-list {
       display: none;
@@ -537,6 +553,8 @@
         html:not([data-theme="light"]) .map-explore-chip, html:not([data-theme="light"]) .map-stop-card, html:not([data-theme="light"]) .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
         html:not([data-theme="light"]) .map-card-buses, html:not([data-theme="light"]) .settings-text { color: #e5e5e5; }
         html:not([data-theme="light"]) .about-row { border-color: #333; }
+        html:not([data-theme="light"]) .drag-placeholder { background: #1b2430; border-color: #7fb3ff; }
+        html:not([data-theme="light"]) .drag-handle:active { background: #232f3d; color: #7fb3ff; }
       }
       html[data-theme="dark"] .seg { background: #232f3d; }
       html[data-theme="dark"] .seg button { color: #9aa7b4; }
@@ -549,6 +567,8 @@
       html[data-theme="dark"] .map-explore-chip, html[data-theme="dark"] .map-stop-card, html[data-theme="dark"] .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
       html[data-theme="dark"] .map-card-buses, html[data-theme="dark"] .settings-text { color: #e5e5e5; }
       html[data-theme="dark"] .about-row { border-color: #333; }
+      html[data-theme="dark"] .drag-placeholder { background: #1b2430; border-color: #7fb3ff; }
+      html[data-theme="dark"] .drag-handle:active { background: #232f3d; color: #7fb3ff; }
       /* 响应式设计 */
       @media screen and (min-width: 768px) { 
       .responsive-wrapper { 
@@ -987,6 +1007,88 @@
       }
         
       
+      // 收藏拖动排序：按住卡片右上角的把手拖动，手指和鼠标都支持
+      // order 是新的站号顺序；同一站的巴士保持原来相对顺序
+      function reorderFavoriteBuses(order) {
+          const byStop = {};
+          favoriteBuses.forEach(f => { (byStop[f.BusStopCode] = byStop[f.BusStopCode] || []).push(f); });
+          favoriteBuses = order.flatMap(code => byStop[code] || []);
+          saveFavorites();
+      }
+      
+      // 按页面上卡片的实际顺序保存收藏顺序
+      function saveFavoriteOrderFromDOM() {
+          const section = document.getElementById('favoriteSection');
+          const order = [...section.querySelectorAll('.busstop-card[data-stop]')].map(c => c.dataset.stop);
+          reorderFavoriteBuses(order);
+      }
+      
+      function initFavoriteDrag(card) {
+          const handle = card.querySelector('.drag-handle');
+          if (!handle) return;
+          handle.addEventListener('pointerdown', e => {
+              e.preventDefault();
+              const section = document.getElementById('favoriteSection');
+              const cards = [...section.querySelectorAll('.busstop-card[data-stop]')];
+              if (cards.length < 2) return;
+              const startY = e.clientY;
+              const rect = card.getBoundingClientRect();
+              const grabOffsetY = e.clientY - rect.top;
+              let dragging = false;
+              let placeholder = null;
+              // 把占位条移到指针所在的卡片间隙
+              const movePlaceholder = (y) => {
+                  const others = [...section.querySelectorAll('.busstop-card[data-stop]')].filter(c => c !== card);
+                  for (const other of others) {
+                      const r = other.getBoundingClientRect();
+                      if (y < r.top + r.height / 2) {
+                          section.insertBefore(placeholder, other);
+                          return;
+                      }
+                  }
+                  section.appendChild(placeholder);
+              };
+              const onMove = ev => {
+                  if (!dragging) {
+                      if (Math.abs(ev.clientY - startY) < 8) return;
+                      dragging = true;
+                      placeholder = document.createElement('div');
+                      placeholder.className = 'drag-placeholder';
+                      placeholder.style.height = rect.height + 'px';
+                      section.insertBefore(placeholder, card);
+                      card.classList.add('dragging');
+                      card.style.width = rect.width + 'px';
+                      card.style.left = rect.left + 'px';
+                      card.style.position = 'fixed';
+                      card.style.zIndex = '1000';
+                      card.style.marginBottom = '0';
+                  }
+                  card.style.top = (ev.clientY - grabOffsetY) + 'px';
+                  movePlaceholder(ev.clientY);
+              };
+              const onUp = () => {
+                  handle.removeEventListener('pointermove', onMove);
+                  handle.removeEventListener('pointerup', onUp);
+                  handle.removeEventListener('pointercancel', onUp);
+                  if (!dragging) return;
+                  card.classList.remove('dragging');
+                  card.style.position = '';
+                  card.style.top = '';
+                  card.style.left = '';
+                  card.style.width = '';
+                  card.style.zIndex = '';
+                  card.style.marginBottom = '';
+                  section.insertBefore(card, placeholder);
+                  placeholder.remove();
+                  saveFavoriteOrderFromDOM();
+              };
+              handle.addEventListener('pointermove', onMove);
+              handle.addEventListener('pointerup', onUp);
+              handle.addEventListener('pointercancel', onUp);
+              try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+      }
+      
       // 渲染函数
       async function renderFavorites() {
           const section = document.getElementById('favoriteSection');
@@ -1021,7 +1123,8 @@
               card.dataset.stop = stopCode; 
               
               card.innerHTML = `
-                  <div class="busstop-header">
+                  <div class="busstop-header has-drag-handle">
+                      <span class="drag-handle" title="按住拖动排序"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span>
                       <h3>
                           <svg class="ic icon-lg" aria-hidden="true"><use href="#i-directions"/></svg> 
                           <span class="busstop-name">${bs.Description}</span>
@@ -1039,6 +1142,7 @@
               `;
               
               section.appendChild(card);
+              initFavoriteDrag(card);
               const listDiv = card.querySelector('.bus-list');
               
               // 渲染收藏的巴士项目
