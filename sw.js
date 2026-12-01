@@ -1,7 +1,8 @@
 // SG Bus service worker: 离线缓存静态资源（页面、三个 JSON 数据文件、图标）。
 // 到站接口不缓存（要实时时间；Cloudflare Worker 那边自己有 20 秒缓存）。
 // 更新 index.html / JSON 后，把 CACHE 改名（如 sgbus-v4），旧缓存会在 activate 时删掉。
-const CACHE = 'sgbus-v6';
+// 新版本不自动接管：install 后停在 waiting，等页面通知用户、用户点“立即更新”后才切换。
+const CACHE = 'sgbus-v9';
 const CORE = [
   '/',
  '/index.html',
@@ -20,8 +21,13 @@ const CORE = [
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(cache => cache.addAll(CORE))
   );
+});
+
+// 页面确认更新后才切换到新版本
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', e => {

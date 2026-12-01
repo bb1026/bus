@@ -5,14 +5,58 @@ let transferFromStop = null;
 let transferToStop = null;
 let transferFromArrival = null; // 起点站的到站数据（用来显示“下一班几分钟”）
 
-function transferSuggestStops(query) {
-    const q = query.trim().toLowerCase();
+// 候选：巴士在前、巴士站在后；同一类里“从前往后”匹配（开头匹配优先于中间包含），共 12 条
+function transferSuggest(query) {
+    const raw = query.trim();
+    const q = raw.toLowerCase();
     if (!q) return [];
-    const codeMatch = busStops.filter(s => s.BusStopCode === query.trim());
-    if (codeMatch.length) return codeMatch.slice(0, 8);
-    return busStops
-        .filter(s => s.BusStopCode.includes(query.trim()) || s.Description.toLowerCase().includes(q))
-        .slice(0, 8);
+    // 5 位站号精确匹配，直接返回该站
+    const codeMatch = busStops.filter(s => s.BusStopCode === raw);
+    if (codeMatch.length) return codeMatch.map(s => ({ type: 'stop', stop: s }));
+    const starts = (s) => s.toLowerCase().indexOf(q) === 0;
+    // 巴士：号码开头匹配在前，包含在后（按号码去重）
+    const busSeen = new Set();
+    const buses = busServices.filter(b => {
+        if (!b.ServiceNo.toLowerCase().includes(q) || busSeen.has(b.ServiceNo)) return false;
+        busSeen.add(b.ServiceNo);
+        return true;
+    });
+    buses.sort((a, b) => (starts(a.ServiceNo) ? 0 : 1) - (starts(b.ServiceNo) ? 0 : 1));
+    // 巴士站：站号或站名开头匹配在前，包含在后；开头匹配里换乘站/地铁站（如 Boon Lay Int）再往前排
+    const stops = busStops.filter(s => s.BusStopCode.includes(raw) || s.Description.toLowerCase().includes(q));
+    const tier = (s) => (starts(s.BusStopCode) || starts(s.Description)) ? 0 : 1;
+    const hub = (s) => {
+        if (!starts(s.Description)) return 1;
+        const rest = s.Description.slice(q.length).trim().toLowerCase();
+        return (rest === 'int' || rest === 'stn' || rest.startsWith('int ') || rest.startsWith('stn ')) ? 0 : 1;
+    };
+    stops.sort((a, b) => (tier(a) - tier(b)) || (hub(a) - hub(b)));
+    return [
+        ...buses.slice(0, 6).map(b => ({ type: 'bus', service: b })),
+        ...stops.map(s => ({ type: 'stop', stop: s }))
+    ].slice(0, 12);
+}
+
+// 一路巴士的终点站名（候选行里显示“往 …”）
+function transferServiceDestination(service) {
+    const dest = busStops.find(s => s.BusStopCode === service.DestinationCode);
+    return dest ? dest.Description : '';
+}
+
+// 一路巴士沿途的站（方向 1，按站序；点巴士后在下拉里显示这些站供挑选）
+function transferServiceStops(serviceNo) {
+    let legs = busRoutes.filter(r => r.ServiceNo === serviceNo && r.Direction === 1);
+    if (!legs.length) legs = busRoutes.filter(r => r.ServiceNo === serviceNo);
+    legs.sort((a, b) => a.StopSequence - b.StopSequence);
+    const stops = [];
+    const seen = new Set();
+    legs.forEach(r => {
+        if (seen.has(r.BusStopCode)) return;
+        seen.add(r.BusStopCode);
+        const bs = busStops.find(s => s.BusStopCode === r.BusStopCode);
+        if (bs) stops.push(bs);
+    });
+    return stops;
 }
 
 function transferStopDistanceText(stop) {
@@ -21,29 +65,58 @@ function transferStopDistanceText(stop) {
     return d < 1000 ? ` · ${Math.round(d)}m` : ` · ${(d / 1000).toFixed(1)}km`;
 }
 
-// 给一个输入框接候选下拉；选好后调 onPick(stop)
+// 给一个输入框接候选下拉；选好站后调 onPick(stop)
 function bindTransferInput(inputId, suggestId, onPick) {
     const input = document.getElementById(inputId);
     const box = document.getElementById(suggestId);
     if (!input || !box) return;
-    input.addEventListener('input', () => {
-        const list = transferSuggestStops(input.value);
+    let hideTimer = null;
+    const stopRowHTML = (s) => `<svg class="ic" aria-hidden="true"><use href="#i-map-marker-alt"/></svg><span class="transfer-suggest-text">${s.Description} (${s.BusStopCode})${transferStopDistanceText(s)}</span><span class="transfer-suggest-tag stop">巴士站</span>`;
+    const pickStop = (s) => {
+        input.value = `${s.Description} (${s.BusStopCode})`;
+        box.style.display = 'none';
+        onPick(s);
+    };
+    // 画候选下拉（巴士 + 巴士站）
+    const renderList = (items) => {
         box.innerHTML = '';
-        if (!list.length) { box.style.display = 'none'; return; }
+        if (!items.length) { box.style.display = 'none'; return; }
         box.style.display = 'block';
-        list.forEach(s => {
+        items.forEach(item => {
             const row = document.createElement('div');
             row.className = 'transfer-suggest-row';
-            row.innerHTML = `${s.Description} (${s.BusStopCode})${transferStopDistanceText(s)}`;
-            row.onclick = () => {
-                input.value = `${s.Description} (${s.BusStopCode})`;
-                box.style.display = 'none';
-                onPick(s);
-            };
+            if (item.type === 'bus') {
+                row.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg><span class="transfer-suggest-text"><span class="bus-number-pill">${item.service.ServiceNo}</span> 往 ${transferServiceDestination(item.service)}</span><span class="transfer-suggest-tag bus">巴士</span>`;
+                row.onclick = () => renderBusStops(item.service.ServiceNo);
+            } else {
+                row.innerHTML = stopRowHTML(item.stop);
+                row.onclick = () => pickStop(item.stop);
+            }
             box.appendChild(row);
         });
-    });
-    input.addEventListener('blur', () => setTimeout(() => { box.style.display = 'none'; }, 150));
+    };
+    // 点了一路巴士：下拉改成显示这路车的站点，点站选定；点返回回到混合候选
+    const renderBusStops = (serviceNo) => {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        input.focus({ preventScroll: true });
+        const stops = transferServiceStops(serviceNo);
+        box.innerHTML = '';
+        box.style.display = 'block';
+        const back = document.createElement('div');
+        back.className = 'transfer-suggest-row transfer-suggest-back';
+        back.innerHTML = `<span class="transfer-suggest-text">‹ 返回 · ${serviceNo} 路的站点</span>`;
+        back.onclick = () => renderList(transferSuggest(input.value));
+        box.appendChild(back);
+        stops.forEach(s => {
+            const row = document.createElement('div');
+            row.className = 'transfer-suggest-row';
+            row.innerHTML = stopRowHTML(s);
+            row.onclick = () => pickStop(s);
+            box.appendChild(row);
+        });
+    };
+    input.addEventListener('input', () => renderList(transferSuggest(input.value)));
+    input.addEventListener('blur', () => { hideTimer = setTimeout(() => { box.style.display = 'none'; }, 150); });
     input.addEventListener('focus', () => { if (box.children.length) box.style.display = 'block'; });
 }
 

@@ -5,12 +5,16 @@ const APPEARANCE_KEY = 'sgbus-appearance';       // 'auto' | 'light' | 'dark'
 const AUTO_REFRESH_KEY = 'sgbus-auto-refresh';   // '1' | '0'
 const REFRESH_INTERVAL_KEY = 'sgbus-refresh-interval'; // 15 | 30 | 60（秒）
 const DATA_UPDATED_KEY = 'sgbus-data-updated-at';
+const SILENT_UPDATE_KEY = 'sgbus-silent-update'; // '1' | '0'，默认关：每次更新先弹横幅通知
 
 function getAppearance() {
     return localStorage.getItem(APPEARANCE_KEY) || 'auto';
 }
 function getAutoRefresh() {
     return localStorage.getItem(AUTO_REFRESH_KEY) !== '0';
+}
+function getSilentUpdate() {
+    return localStorage.getItem(SILENT_UPDATE_KEY) === '1';
 }
 function getRefreshInterval() {
     const v = parseInt(localStorage.getItem(REFRESH_INTERVAL_KEY) || '30', 10);
@@ -143,11 +147,23 @@ function initSettings() {
         });
     }
     syncIntervalUI();
+    // 静默更新开关：打开后有新版本自动更新，不弹横幅
+    const silentToggle = document.getElementById('silentUpdateToggle');
+    if (silentToggle) {
+        silentToggle.checked = getSilentUpdate();
+        silentToggle.onchange = () => {
+            localStorage.setItem(SILENT_UPDATE_KEY, silentToggle.checked ? '1' : '0');
+            // 刚打开时如果已有新版本在等，马上更新
+            if (silentToggle.checked && typeof window.applyPendingUpdate === 'function') {
+                window.applyPendingUpdate();
+            }
+        };
+    }
     renderLocalDataInfo();
     const updateBtn = document.getElementById('updateDataBtn');
     if (updateBtn) updateBtn.onclick = () => updateLocalData();
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { getAppearance, getAutoRefresh, getRefreshInterval, applyAppearance, formatUpdateTime };
+    module.exports = { getAppearance, getAutoRefresh, getRefreshInterval, getSilentUpdate, applyAppearance, formatUpdateTime };
 }
