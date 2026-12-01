@@ -161,8 +161,18 @@
       transform: scale(0.97);
       }
       /* 搜索输入框 */
+      .search-input-wrap { position: relative; flex: 1; display: flex; min-width: 0; }
+      .search-clear {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border: none; background: none; border-radius: 50%;
+      color: #9aa7b4; font-size: 15px; line-height: 1; cursor: pointer; padding: 0;
+      display: none; align-items: center; justify-content: center;
+      }
+      .search-clear:hover { background: #e9eef3; color: #33475b; }
+      .search-clear.visible { display: flex; }
       #searchInput {
-      padding-left: 35px;
+      width: 100%; box-sizing: border-box;
+      padding-left: 35px; padding-right: 34px;
       height: 44px;
       border-radius: 999px;
       border-color: #dbe4ee;
@@ -579,6 +589,7 @@
         html:not([data-theme="light"]) .transfer-suggest-tag.stop { background: #232f3d; color: #9aa7b4; }
         html:not([data-theme="light"]) .transfer-suggest-back { color: #7fb3ff; }
         html:not([data-theme="light"]) .transfer-clear:hover { background: #232f3d; color: #e5e5e5; }
+        html:not([data-theme="light"]) .search-clear:hover { background: #232f3d; color: #e5e5e5; }
         html:not([data-theme="light"]) .transfer-stop-row { border-color: #333; }
         html:not([data-theme="light"]) .map-explore-chip, html:not([data-theme="light"]) .map-stop-card, html:not([data-theme="light"]) .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
         html:not([data-theme="light"]) .map-card-buses, html:not([data-theme="light"]) .settings-text { color: #e5e5e5; }
@@ -597,6 +608,7 @@
       html[data-theme="dark"] .transfer-suggest-tag.stop { background: #232f3d; color: #9aa7b4; }
       html[data-theme="dark"] .transfer-suggest-back { color: #7fb3ff; }
       html[data-theme="dark"] .transfer-clear:hover { background: #232f3d; color: #e5e5e5; }
+      html[data-theme="dark"] .search-clear:hover { background: #232f3d; color: #e5e5e5; }
       html[data-theme="dark"] .transfer-stop-row { border-color: #333; }
       html[data-theme="dark"] .map-explore-chip, html[data-theme="dark"] .map-stop-card, html[data-theme="dark"] .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
       html[data-theme="dark"] .map-card-buses, html[data-theme="dark"] .settings-text { color: #e5e5e5; }
@@ -644,7 +656,10 @@
       <span class="app-title">SG Bus<span class="app-sub">新加坡巴士实时到站</span></span>
     </header>
     <div class="controls">
-      <input type="text" id="searchInput" placeholder="输入号码(巴士或站点)">
+      <div class="search-input-wrap">
+        <input type="text" id="searchInput" placeholder="输入号码(巴士或站点)">
+        <button type="button" class="search-clear" id="searchClearBtn" title="清除" aria-label="清除搜索">✕</button>
+      </div>
       <button id="refreshBtn" title="刷新" aria-label="刷新"><svg class="ic" aria-hidden="true"><use href="#i-location-crosshairs"/></svg></button>
     </div>
     <div class="nav-row" id="navRow">
@@ -1837,7 +1852,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 11;
+          const APP_VERSION = 12;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
@@ -2050,6 +2065,23 @@
                   renderSearchHistory();
               }
           });
+
+          // 首页搜索框里的 × 清除按钮：有文字时显示，点一下清空并回到首页
+          const searchClearBtn = document.getElementById('searchClearBtn');
+          const syncSearchClearBtn = () => {
+              if (searchClearBtn) searchClearBtn.classList.toggle('visible', !!searchInput.value);
+          };
+          if (searchClearBtn) {
+              // 按下时不让输入框失焦，键盘保持打开
+              searchClearBtn.addEventListener('mousedown', e => e.preventDefault());
+              searchClearBtn.onclick = () => {
+                  searchInput.value = '';
+                  searchInput.dispatchEvent(new Event('input'));
+                  searchInput.focus({ preventScroll: true });
+              };
+          }
+          searchInput.addEventListener('input', syncSearchClearBtn);
+          syncSearchClearBtn();
       
           // 搜索结果点击事件
           searchSection.addEventListener('click', async (e) => {
@@ -2086,6 +2118,7 @@
                   currentView = 'search';
                   showSearchView();
                   searchInput.value = stopCode;
+                  syncSearchClearBtn();
                   await renderSearchResults([bs]);
               }
           });
