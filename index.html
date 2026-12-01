@@ -232,6 +232,7 @@
       }
       .update-banner span { flex: 1; }
       .update-banner .primary-btn { padding: 8px 14px; white-space: nowrap; }
+      .update-banner .update-dismiss { border: none; background: none; color: #8a9aa8; font-size: 14px; padding: 8px 4px; white-space: nowrap; cursor: pointer; }
       /* 巴士列表样式 */
       .bus-list {
       display: none;
@@ -510,7 +511,16 @@
       .transfer-fields { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .transfer-field { position: relative; }
       .transfer-field label { display: block; font-size: 13px; color: #5b6b7a; margin-bottom: 4px; }
-      .transfer-field input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #dbe4ee; border-radius: 9px; font-size: 15px; }
+      .transfer-field input { width: 100%; box-sizing: border-box; padding: 9px 34px 9px 10px; border: 1px solid #dbe4ee; border-radius: 9px; font-size: 15px; }
+      .transfer-input-wrap { position: relative; }
+      .transfer-clear {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border: none; background: none; border-radius: 50%;
+      color: #9aa7b4; font-size: 15px; line-height: 1; cursor: pointer; padding: 0;
+      display: none; align-items: center; justify-content: center;
+      }
+      .transfer-clear:hover { background: #e9eef3; color: #33475b; }
+      .transfer-clear.visible { display: flex; }
       .transfer-suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #dbe4ee; border-radius: 9px; box-shadow: 0 4px 16px rgba(0,0,0,.12); display: none; max-height: 240px; overflow-y: auto; }
       .transfer-suggest-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid #f0f3f6; }
       .transfer-suggest-row:last-child { border-bottom: none; }
@@ -568,6 +578,7 @@
         html:not([data-theme="light"]) #transferSwap { background: #1e1e1e; border-color: #444; color: #7fb3ff; }
         html:not([data-theme="light"]) .transfer-suggest-tag.stop { background: #232f3d; color: #9aa7b4; }
         html:not([data-theme="light"]) .transfer-suggest-back { color: #7fb3ff; }
+        html:not([data-theme="light"]) .transfer-clear:hover { background: #232f3d; color: #e5e5e5; }
         html:not([data-theme="light"]) .transfer-stop-row { border-color: #333; }
         html:not([data-theme="light"]) .map-explore-chip, html:not([data-theme="light"]) .map-stop-card, html:not([data-theme="light"]) .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
         html:not([data-theme="light"]) .map-card-buses, html:not([data-theme="light"]) .settings-text { color: #e5e5e5; }
@@ -585,6 +596,7 @@
       html[data-theme="dark"] #transferSwap { background: #1e1e1e; border-color: #444; color: #7fb3ff; }
       html[data-theme="dark"] .transfer-suggest-tag.stop { background: #232f3d; color: #9aa7b4; }
       html[data-theme="dark"] .transfer-suggest-back { color: #7fb3ff; }
+      html[data-theme="dark"] .transfer-clear:hover { background: #232f3d; color: #e5e5e5; }
       html[data-theme="dark"] .transfer-stop-row { border-color: #333; }
       html[data-theme="dark"] .map-explore-chip, html[data-theme="dark"] .map-stop-card, html[data-theme="dark"] .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
       html[data-theme="dark"] .map-card-buses, html[data-theme="dark"] .settings-text { color: #e5e5e5; }
@@ -676,12 +688,18 @@
         <div class="transfer-fields">
           <div class="transfer-field">
             <label>起点</label>
-            <input type="text" id="transferFrom" placeholder="站名或 5 位站号" autocomplete="off">
+            <div class="transfer-input-wrap">
+              <input type="text" id="transferFrom" placeholder="站名或 5 位站号" autocomplete="off">
+              <button type="button" class="transfer-clear" title="清除" aria-label="清除起点">✕</button>
+            </div>
             <div class="transfer-suggest" id="fromSuggest"></div>
           </div>
           <div class="transfer-field">
             <label>终点</label>
-            <input type="text" id="transferTo" placeholder="站名或 5 位站号" autocomplete="off">
+            <div class="transfer-input-wrap">
+              <input type="text" id="transferTo" placeholder="站名或 5 位站号" autocomplete="off">
+              <button type="button" class="transfer-clear" title="清除" aria-label="清除终点">✕</button>
+            </div>
             <div class="transfer-suggest" id="toSuggest"></div>
           </div>
         </div>
@@ -743,6 +761,7 @@
     </div>
     <div class="update-banner" id="updateBanner" style="display:none;">
       <span>发现新版本，更新后可使用最新功能。</span>
+      <button id="updateDismissBtn" class="update-dismiss">不再提示</button>
       <button id="updateNowBtn" class="primary-btn">立即更新</button>
     </div>
     <script src="js/mrt-data.js"></script>
@@ -1817,10 +1836,25 @@
       // 主初始化函数
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
+          // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
+          const APP_VERSION = 11;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
               const updateBanner = document.getElementById('updateBanner');
+              // 问一个 SW 自己的版本号（sgbus-v 后面的数字），问不到返回 null；1 秒超时
+              const getWorkerVersion = worker => new Promise(resolve => {
+                  if (!worker) return resolve(null);
+                  const ch = new MessageChannel();
+                  const timer = setTimeout(() => resolve(null), 1000);
+                  ch.port1.onmessage = e => {
+                      clearTimeout(timer);
+                      const m = /sgbus-v(\d+)/.exec((e.data && e.data.version) || '');
+                      resolve(m ? parseInt(m[1], 10) : null);
+                  };
+                  try { worker.postMessage({ type: 'GET_VERSION' }, [ch.port2]); }
+                  catch (err) { clearTimeout(timer); resolve(null); }
+              });
               // 用户点确认（或静默更新打开时自动调这个）→ 新版接管后刷新页面
               window.applyPendingUpdate = () => {
                   if (!updateWaitingWorker) return false;
@@ -1831,7 +1865,11 @@
                   setTimeout(() => { if (updateConfirmed) window.location.reload(); }, 3000);
                   return true;
               };
-              const showUpdateBanner = worker => {
+              const showUpdateBanner = async worker => {
+                  // 站前缓存有时会吐出旧版 sw.js，检查到的“新版”版本号比当前页面还旧：
+                  // 那不是真更新，直接忽略，不弹横幅也不切换，否则会在新旧版之间来回翻
+                  const wVer = await getWorkerVersion(worker);
+                  if (wVer !== null && wVer <= APP_VERSION) return;
                   updateWaitingWorker = worker;
                   // 静默更新打开时直接更新，不弹横幅
                   if (typeof getSilentUpdate === 'function' && getSilentUpdate()) {
@@ -1859,6 +1897,13 @@
                   });
               }).catch(e => console.warn('SW 注册失败:', e));
               document.getElementById('updateNowBtn').onclick = () => window.applyPendingUpdate();
+              // “不再提示”：以后更新都静默进行，不再弹横幅（和设置里的静默更新开关是同一个设置）
+              document.getElementById('updateDismissBtn').onclick = () => {
+                  try { localStorage.setItem('sgbus-silent-update', '1'); } catch (e) {}
+                  updateBanner.style.display = 'none';
+                  const t = document.getElementById('silentUpdateToggle');
+                  if (t) t.checked = true;
+              };
               navigator.serviceWorker.addEventListener('controllerchange', () => {
                   if (updateConfirmed) window.location.reload();
               });

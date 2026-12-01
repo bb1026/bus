@@ -65,16 +65,36 @@ function transferStopDistanceText(stop) {
     return d < 1000 ? ` · ${Math.round(d)}m` : ` · ${(d / 1000).toFixed(1)}km`;
 }
 
-// 给一个输入框接候选下拉；选好站后调 onPick(stop)
-function bindTransferInput(inputId, suggestId, onPick) {
+// 输入框里的 × 清除按钮：有文字时显示，点一下清空输入并取消已选的站
+function syncTransferClearBtn(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const btn = input.parentElement.querySelector('.transfer-clear');
+    if (btn) btn.classList.toggle('visible', !!input.value);
+}
+
+// 给一个输入框接候选下拉；选好站后调 onPick(stop)，点 × 清除后调 onClear()
+function bindTransferInput(inputId, suggestId, onPick, onClear) {
     const input = document.getElementById(inputId);
     const box = document.getElementById(suggestId);
     if (!input || !box) return;
     let hideTimer = null;
+    const clearBtn = input.parentElement.querySelector('.transfer-clear');
+    if (clearBtn) {
+        // 按下时不让输入框失焦，键盘保持打开
+        clearBtn.addEventListener('mousedown', e => e.preventDefault());
+        clearBtn.onclick = () => {
+            input.value = '';
+            box.style.display = 'none';
+            syncTransferClearBtn(inputId);
+            if (typeof onClear === 'function') onClear();
+        };
+    }
     const stopRowHTML = (s) => `<svg class="ic" aria-hidden="true"><use href="#i-map-marker-alt"/></svg><span class="transfer-suggest-text">${s.Description} (${s.BusStopCode})${transferStopDistanceText(s)}</span><span class="transfer-suggest-tag stop">巴士站</span>`;
     const pickStop = (s) => {
         input.value = `${s.Description} (${s.BusStopCode})`;
         box.style.display = 'none';
+        syncTransferClearBtn(inputId);
         onPick(s);
     };
     // 画候选下拉（巴士 + 巴士站）
@@ -115,9 +135,10 @@ function bindTransferInput(inputId, suggestId, onPick) {
             box.appendChild(row);
         });
     };
-    input.addEventListener('input', () => renderList(transferSuggest(input.value)));
+    input.addEventListener('input', () => { syncTransferClearBtn(inputId); renderList(transferSuggest(input.value)); });
     input.addEventListener('blur', () => { hideTimer = setTimeout(() => { box.style.display = 'none'; }, 150); });
     input.addEventListener('focus', () => { if (box.children.length) box.style.display = 'block'; });
+    syncTransferClearBtn(inputId);
 }
 
 function transferNextBusText(serviceNo) {
@@ -242,10 +263,16 @@ function initTransferUI() {
     bindTransferInput('transferFrom', 'fromSuggest', s => {
         transferFromStop = s;
         if (transferFromStop && transferToStop) runTransferPlan();
+    }, () => {
+        transferFromStop = null;
+        runTransferPlan();
     });
     bindTransferInput('transferTo', 'toSuggest', s => {
         transferToStop = s;
         if (transferFromStop && transferToStop) runTransferPlan();
+    }, () => {
+        transferToStop = null;
+        runTransferPlan();
     });
     const swap = document.getElementById('transferSwap');
     if (swap) swap.onclick = () => {
@@ -253,6 +280,8 @@ function initTransferUI() {
         const ti = document.getElementById('transferTo');
         const tmpVal = fi.value; fi.value = ti.value; ti.value = tmpVal;
         const tmpStop = transferFromStop; transferFromStop = transferToStop; transferToStop = tmpStop;
+        syncTransferClearBtn('transferFrom');
+        syncTransferClearBtn('transferTo');
         if (transferFromStop && transferToStop) runTransferPlan();
     };
     const go = document.getElementById('transferGo');

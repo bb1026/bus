@@ -2,7 +2,7 @@
 // 到站接口不缓存（要实时时间；Cloudflare Worker 那边自己有 20 秒缓存）。
 // 更新 index.html / JSON 后，把 CACHE 改名（如 sgbus-v4），旧缓存会在 activate 时删掉。
 // 新版本不自动接管：install 后停在 waiting，等页面通知用户、用户点“立即更新”后才切换。
-const CACHE = 'sgbus-v9';
+const CACHE = 'sgbus-v11'; // 改 CACHE 时同步改 index.html 里的 APP_VERSION（同一个号）
 const CORE = [
   '/',
  '/index.html',
@@ -25,9 +25,12 @@ self.addEventListener('install', e => {
   );
 });
 
-// 页面确认更新后才切换到新版本
+// 页面确认更新后才切换到新版本；页面问版本号时回一个（用来识别站前缓存吐出的旧版 SW）
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data && e.data.type === 'GET_VERSION' && e.ports && e.ports[0]) {
+    e.ports[0].postMessage({ type: 'VERSION', version: CACHE });
+  }
 });
 
 self.addEventListener('activate', e => {

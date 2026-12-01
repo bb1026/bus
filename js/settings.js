@@ -5,7 +5,7 @@ const APPEARANCE_KEY = 'sgbus-appearance';       // 'auto' | 'light' | 'dark'
 const AUTO_REFRESH_KEY = 'sgbus-auto-refresh';   // '1' | '0'
 const REFRESH_INTERVAL_KEY = 'sgbus-refresh-interval'; // 15 | 30 | 60（秒）
 const DATA_UPDATED_KEY = 'sgbus-data-updated-at';
-const SILENT_UPDATE_KEY = 'sgbus-silent-update'; // '1' | '0'，默认关：每次更新先弹横幅通知
+const SILENT_UPDATE_KEY = 'sgbus-silent-update'; // '1' | '0'，默认开：发现新版直接更新，不弹横幅
 
 function getAppearance() {
     return localStorage.getItem(APPEARANCE_KEY) || 'auto';
@@ -14,7 +14,7 @@ function getAutoRefresh() {
     return localStorage.getItem(AUTO_REFRESH_KEY) !== '0';
 }
 function getSilentUpdate() {
-    return localStorage.getItem(SILENT_UPDATE_KEY) === '1';
+    return localStorage.getItem(SILENT_UPDATE_KEY) !== '0';
 }
 function getRefreshInterval() {
     const v = parseInt(localStorage.getItem(REFRESH_INTERVAL_KEY) || '30', 10);
