@@ -1,12 +1,18 @@
 // SG Bus service worker: 离线缓存静态资源（页面、三个 JSON 数据文件、图标）。
 // 到站接口不缓存（要实时时间；Cloudflare Worker 那边自己有 20 秒缓存）。
 // 更新 index.html / JSON 后，把 CACHE 改名（如 sgbus-v4），旧缓存会在 activate 时删掉。
-const CACHE = 'sgbus-v4';
+const CACHE = 'sgbus-v5';
 const CORE = [
   '/',
  '/index.html',
  '/manifest.webmanifest',
  '/icons/icon.svg',
+ '/js/mrt-data.js',
+ '/js/mrt.js',
+ '/js/transfer.js',
+ '/js/transfer-ui.js',
+ '/js/map.js',
+ '/js/settings.js',
  '/json/busStops.json',
  '/json/busRoutes.json',
  '/json/busServices.json'

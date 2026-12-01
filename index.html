@@ -422,31 +422,133 @@
       .hist-chip { display: inline-flex; align-items: center; gap: 2px; padding: 4px 4px 4px 12px; border-radius: 20px; background: #fff; border: 1px solid #dbe4ee; box-shadow: 0 1px 2px rgba(15,31,46,.05); font-size: 14px; font-weight: 600; cursor: pointer; }
       .hist-chip .hist-del { color: #ff3b30; font-size: 16px; padding: 2px 8px; cursor: pointer; }
       .hist-clear { background: none; border: none; color: #007bff; font-size: 13px; cursor: pointer; padding: 4px 8px; }
-      /* 深色模式 */
+            /* 深色模式：跟随系统走 prefers-color-scheme；手动浅色时不应用；手动深色走下面的 data-theme 规则 */
       @media (prefers-color-scheme: dark) {
-        :root { color-scheme: dark; }
-        body { background: #121212; color: #e5e5e5; }
-        h3 { color: #e5e5e5; }
-        .busstop-card { background: #1b2430; border-color: rgba(255,255,255,.08); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3); }
-        .bus-item { background: #232f3d; }
-        .busstop-name { color: #e5e5e5; }
-        .text-bold-lg { background: rgba(0,123,255,.18); color: #7fb3ff; }
-        .bus-time-main, .text-time-main { color: #7fb3ff; }
-        .busstop-header p, .refresh-time, .route-times { color: #9aa7b4; }
-        input { background: #1e1e1e; color: #e5e5e5; border-color: #444; }
-        #searchInput { background-color: #1e1e1e; border-color: #444; }
-        #refreshBtn { background: #1e1e1e; border-color: #444; color: #7fb3ff; }
-        #refreshBtn:hover { background: #232f3d; }
-        .modal-content { background: #1e1e1e; color: #e5e5e5; }
-        .tab { background: #121212; }
-        .tab button { color: #9aa7b4; }
-        .tab button.active { background: #2a3644; color: #7fb3ff; }
-        .op-table td, .op-table th { border-color: #444; }
-        .op-table th { background: #0b3d6e; }
-        .separator { border-top-color: #333; }
-        .star.unfilled { color: #555; }
-        .hist-chip { background: #1e1e1e; border-color: #444; }
+        html:not([data-theme="light"]) { color-scheme: dark; }
+        html:not([data-theme="light"]) body { background: #121212; color: #e5e5e5; }
+        html:not([data-theme="light"]) h3 { color: #e5e5e5; }
+        html:not([data-theme="light"]) .busstop-card { background: #1b2430; border-color: rgba(255,255,255,.08); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3); }
+        html:not([data-theme="light"]) .bus-item { background: #232f3d; }
+        html:not([data-theme="light"]) .busstop-name { color: #e5e5e5; }
+        html:not([data-theme="light"]) .text-bold-lg { background: rgba(0,123,255,.18); color: #7fb3ff; }
+        html:not([data-theme="light"]) .bus-time-main, html:not([data-theme="light"]) .text-time-main { color: #7fb3ff; }
+        html:not([data-theme="light"]) .busstop-header p, html:not([data-theme="light"]) .refresh-time, html:not([data-theme="light"]) .route-times { color: #9aa7b4; }
+        html:not([data-theme="light"]) input { background: #1e1e1e; color: #e5e5e5; border-color: #444; }
+        html:not([data-theme="light"]) #searchInput { background-color: #1e1e1e; border-color: #444; }
+        html:not([data-theme="light"]) #refreshBtn { background: #1e1e1e; border-color: #444; color: #7fb3ff; }
+        html:not([data-theme="light"]) #refreshBtn:hover { background: #232f3d; }
+        html:not([data-theme="light"]) .modal-content { background: #1e1e1e; color: #e5e5e5; }
+        html:not([data-theme="light"]) .tab { background: #121212; }
+        html:not([data-theme="light"]) .tab button { color: #9aa7b4; }
+        html:not([data-theme="light"]) .tab button.active { background: #2a3644; color: #7fb3ff; }
+        html:not([data-theme="light"]) .op-table td, html:not([data-theme="light"]) .op-table th { border-color: #444; }
+        html:not([data-theme="light"]) .op-table th { background: #0b3d6e; }
+        html:not([data-theme="light"]) .separator { border-top-color: #333; }
+        html:not([data-theme="light"]) .star.unfilled { color: #555; }
+        html:not([data-theme="light"]) .hist-chip { background: #1e1e1e; border-color: #444; }
       }
+      html[data-theme="dark"] { color-scheme: dark; }
+        html[data-theme="dark"] body { background: #121212; color: #e5e5e5; }
+        html[data-theme="dark"] h3 { color: #e5e5e5; }
+        html[data-theme="dark"] .busstop-card { background: #1b2430; border-color: rgba(255,255,255,.08); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3); }
+        html[data-theme="dark"] .bus-item { background: #232f3d; }
+        html[data-theme="dark"] .busstop-name { color: #e5e5e5; }
+        html[data-theme="dark"] .text-bold-lg { background: rgba(0,123,255,.18); color: #7fb3ff; }
+        html[data-theme="dark"] .bus-time-main, html[data-theme="dark"] .text-time-main { color: #7fb3ff; }
+        html[data-theme="dark"] .busstop-header p, html[data-theme="dark"] .refresh-time, html[data-theme="dark"] .route-times { color: #9aa7b4; }
+        html[data-theme="dark"] input { background: #1e1e1e; color: #e5e5e5; border-color: #444; }
+        html[data-theme="dark"] #searchInput { background-color: #1e1e1e; border-color: #444; }
+        html[data-theme="dark"] #refreshBtn { background: #1e1e1e; border-color: #444; color: #7fb3ff; }
+        html[data-theme="dark"] #refreshBtn:hover { background: #232f3d; }
+        html[data-theme="dark"] .modal-content { background: #1e1e1e; color: #e5e5e5; }
+        html[data-theme="dark"] .tab { background: #121212; }
+        html[data-theme="dark"] .tab button { color: #9aa7b4; }
+        html[data-theme="dark"] .tab button.active { background: #2a3644; color: #7fb3ff; }
+        html[data-theme="dark"] .op-table td, html[data-theme="dark"] .op-table th { border-color: #444; }
+        html[data-theme="dark"] .op-table th { background: #0b3d6e; }
+        html[data-theme="dark"] .separator { border-top-color: #333; }
+        html[data-theme="dark"] .star.unfilled { color: #555; }
+        html[data-theme="dark"] .hist-chip { background: #1e1e1e; border-color: #444; }
+      /* 导航（首页 / 地图 / 换乘 / 设置） */
+      .nav-row { display: flex; gap: 8px; margin-bottom: 15px; }
+      .nav-row button { flex: 1; padding: 9px 4px; border: 1px solid #dbe4ee; background: #fff; border-radius: 10px; font-size: 14px; font-weight: 600; color: #33475b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+      .nav-row button.active { background: #007bff; border-color: #007bff; color: #fff; }
+      /* 分段选择（外观 / 间隔 / 半径） */
+      .seg { display: inline-flex; background: #e9eef3; border-radius: 9px; padding: 3px; gap: 3px; }
+      .seg button { border: none; background: transparent; padding: 6px 14px; border-radius: 7px; font-size: 14px; cursor: pointer; color: #33475b; }
+      .seg button.active { background: #007bff; color: #fff; font-weight: 600; }
+      .seg button:disabled { opacity: .5; cursor: default; }
+      /* 换乘查询 */
+      .transfer-inputs { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+      .transfer-field { flex: 1; position: relative; }
+      .transfer-field label { display: block; font-size: 13px; color: #5b6b7a; margin-bottom: 4px; }
+      .transfer-field input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #dbe4ee; border-radius: 9px; font-size: 15px; }
+      .transfer-suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #dbe4ee; border-radius: 9px; box-shadow: 0 4px 16px rgba(0,0,0,.12); display: none; max-height: 240px; overflow-y: auto; }
+      .transfer-suggest-row { padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid #f0f3f6; }
+      .transfer-suggest-row:last-child { border-bottom: none; }
+      .transfer-suggest-row:hover { background: #f2f7ff; }
+      #transferSwap { margin-top: 24px; padding: 8px 10px; border: 1px solid #dbe4ee; background: #fff; border-radius: 9px; cursor: pointer; font-size: 15px; }
+      .transfer-go { width: 100%; padding: 10px; border: none; background: #007bff; color: #fff; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 12px; }
+      .bus-number-pill { display: inline-block; background: #007bff; color: #fff; font-weight: 700; border-radius: 6px; padding: 2px 8px; font-size: 14px; }
+      .transfer-row { cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .transfer-back { border: none; background: none; color: #007bff; font-size: 14px; cursor: pointer; padding: 4px 0; margin-bottom: 6px; }
+      .transfer-detail-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+      .transfer-map { height: 300px; border-radius: 12px; overflow: hidden; margin-bottom: 12px; border: 1px solid #dbe4ee; }
+      .transfer-leg-title { font-size: 14px; color: #5b6b7a; margin: 12px 0 6px; }
+      .transfer-stop-list { display: flex; flex-direction: column; gap: 2px; }
+      .transfer-stop-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid #f0f3f6; cursor: pointer; font-size: 14px; }
+      .transfer-stop-num { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .transfer-role { font-size: 12px; color: #007bff; border: 1px solid #007bff; border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+      /* 地图页 */
+      #mapView { height: 420px; border-radius: 12px; overflow: hidden; border: 1px solid #dbe4ee; margin-bottom: 10px; z-index: 0; }
+      #modalMapView { height: 300px; border-radius: 12px; overflow: hidden; z-index: 0; }
+      .map-explore-chip { display: none; align-items: center; gap: 8px; background: #fff; border: 1px solid #dbe4ee; border-radius: 20px; padding: 6px 12px; font-size: 13px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+      .map-explore-chip button { border: none; background: none; color: #007bff; font-size: 13px; cursor: pointer; }
+      .map-stop-card { display: none; background: #fff; border: 1px solid #dbe4ee; border-radius: 12px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+      .map-card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+      .map-card-buses { font-size: 14px; color: #33475b; display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+      .map-card-more { border: none; background: none; color: #007bff; font-size: 14px; cursor: pointer; padding: 0; }
+      .sgbus-pin, .sgbus-livebus { background: transparent; border: none; }
+      /* 设置页 */
+      .settings-block { background: #fff; border: 1px solid #dbe4ee; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+      .settings-block h4 { margin: 0 0 10px; font-size: 15px; }
+      .settings-hint { font-size: 13px; color: #5b6b7a; margin: 8px 0 0; }
+      .settings-text { font-size: 14px; color: #33475b; margin: 6px 0; }
+      .settings-toggle { display: flex; align-items: center; gap: 8px; font-size: 15px; margin-bottom: 10px; cursor: pointer; }
+      .primary-btn { padding: 9px 16px; border: none; background: #007bff; color: #fff; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; }
+      .primary-btn:disabled { opacity: .5; cursor: default; }
+      #updateProgress { width: 100%; margin-top: 8px; }
+      #updateStatus { font-size: 13px; color: #5b6b7a; }
+      .about-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #f0f3f6; }
+      .about-row:last-child { border-bottom: none; }
+      .about-row span:first-child { color: #5b6b7a; }
+      .about-row a { color: #007bff; text-decoration: none; }
+      /* 深色模式：新增界面（跟随系统走 media query，手动深色走 data-theme） */
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) .nav-row button { background: #1b2430; border-color: rgba(255,255,255,.08); color: #e5e5e5; }
+        html:not([data-theme="light"]) .seg { background: #232f3d; }
+        html:not([data-theme="light"]) .seg button { color: #9aa7b4; }
+        html:not([data-theme="light"]) .transfer-field input { background: #1e1e1e; color: #e5e5e5; border-color: #444; }
+        html:not([data-theme="light"]) .transfer-suggest { background: #1e1e1e; border-color: #444; }
+        html:not([data-theme="light"]) .transfer-suggest-row { border-color: #333; }
+        html:not([data-theme="light"]) .transfer-suggest-row:hover { background: #232f3d; }
+        html:not([data-theme="light"]) #transferSwap { background: #1e1e1e; border-color: #444; color: #e5e5e5; }
+        html:not([data-theme="light"]) .transfer-stop-row { border-color: #333; }
+        html:not([data-theme="light"]) .map-explore-chip, html:not([data-theme="light"]) .map-stop-card, html:not([data-theme="light"]) .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
+        html:not([data-theme="light"]) .map-card-buses, html:not([data-theme="light"]) .settings-text { color: #e5e5e5; }
+        html:not([data-theme="light"]) .about-row { border-color: #333; }
+      }
+      html[data-theme="dark"] .seg { background: #232f3d; }
+      html[data-theme="dark"] .seg button { color: #9aa7b4; }
+      html[data-theme="dark"] .transfer-field input { background: #1e1e1e; color: #e5e5e5; border-color: #444; }
+      html[data-theme="dark"] .transfer-suggest { background: #1e1e1e; border-color: #444; }
+      html[data-theme="dark"] .transfer-suggest-row { border-color: #333; }
+      html[data-theme="dark"] .transfer-suggest-row:hover { background: #232f3d; }
+      html[data-theme="dark"] #transferSwap { background: #1e1e1e; border-color: #444; color: #e5e5e5; }
+      html[data-theme="dark"] .transfer-stop-row { border-color: #333; }
+      html[data-theme="dark"] .map-explore-chip, html[data-theme="dark"] .map-stop-card, html[data-theme="dark"] .settings-block { background: #1b2430; border-color: rgba(255,255,255,.08); }
+      html[data-theme="dark"] .map-card-buses, html[data-theme="dark"] .settings-text { color: #e5e5e5; }
+      html[data-theme="dark"] .about-row { border-color: #333; }
       /* 响应式设计 */
       @media screen and (min-width: 768px) { 
       .responsive-wrapper { 
@@ -489,6 +591,12 @@
       <input type="text" id="searchInput" placeholder="输入号码">
       <button id="refreshBtn" title="刷新" aria-label="刷新"><svg class="ic" aria-hidden="true"><use href="#i-location-crosshairs"/></svg></button>
     </div>
+    <div class="nav-row" id="navRow">
+      <button id="navHomeBtn" class="active"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg> 首页</button>
+      <button id="navMapBtn"><svg class="ic" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 地图</button>
+      <button id="navTransferBtn"><svg class="ic" aria-hidden="true"><use href="#i-directions"/></svg> 换乘查询</button>
+      <button id="navSettingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg> 设置</button>
+    </div>
     <div class="hist-wrap" id="historySection" style="display:none;"></div>
     <div class="favorite-section" id="favoriteSection">
       <h3><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg> 我的收藏</h3>
@@ -502,6 +610,77 @@
     <div class="search-section" id="searchSection" style="display:none;">
       <h3><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> 搜索结果</h3>
     </div>
+    <div class="map-section" id="mapSection" style="display:none;">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 地图</h3>
+      <div style="margin-bottom:10px;">
+        <div class="seg" id="mapRadiusSeg">
+          <button data-radius="500">500 米</button>
+          <button data-radius="1000" class="active">1 公里</button>
+          <button data-radius="2000">2 公里</button>
+        </div>
+      </div>
+      <div id="mapView"></div>
+      <div class="map-explore-chip" id="mapExploreChip">
+        <span>正在看地图这一带的站点</span>
+        <button id="mapBackBtn">回到我的位置</button>
+      </div>
+      <div class="map-stop-card" id="mapStopCard"></div>
+    </div>
+    <div class="transfer-section" id="transferSection" style="display:none;">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-directions"/></svg> 换乘查询</h3>
+      <div class="transfer-inputs">
+        <div class="transfer-field">
+          <label>起点</label>
+          <input type="text" id="transferFrom" placeholder="站名或 5 位站号" autocomplete="off">
+          <div class="transfer-suggest" id="fromSuggest"></div>
+        </div>
+        <button id="transferSwap" title="互换起点终点">⇅</button>
+        <div class="transfer-field">
+          <label>终点</label>
+          <input type="text" id="transferTo" placeholder="站名或 5 位站号" autocomplete="off">
+          <div class="transfer-suggest" id="toSuggest"></div>
+        </div>
+      </div>
+      <button id="transferGo" class="transfer-go">查询</button>
+      <div id="transferResults"></div>
+      <div id="transferDetail" style="display:none;"></div>
+    </div>
+    <div class="settings-section" id="settingsSection" style="display:none;">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg> 设置</h3>
+      <div class="settings-block">
+        <h4>外观</h4>
+        <div class="seg" id="appearanceSeg">
+          <button data-appearance="auto">跟随系统</button>
+          <button data-appearance="light">浅色</button>
+          <button data-appearance="dark">深色</button>
+        </div>
+        <p class="settings-hint">跟随系统会随系统的外观自动切换。</p>
+      </div>
+      <div class="settings-block">
+        <h4>自动刷新</h4>
+        <label class="settings-toggle"><input type="checkbox" id="autoRefreshToggle" checked> 自动刷新到站时间</label>
+        <div class="seg" id="intervalSeg">
+          <button data-interval="15">15 秒</button>
+          <button data-interval="30">30 秒</button>
+          <button data-interval="60">60 秒</button>
+        </div>
+        <p class="settings-hint" id="intervalHint">每 30 秒刷新一次到站时间。</p>
+      </div>
+      <div class="settings-block">
+        <h4>本地数据</h4>
+        <p class="settings-text">站点、线路和服务数据第一次打开时下载，之后存在这台设备上，平时打开直接读本地、不联网。到站时间是实时的，打开页面时才拉。</p>
+        <p class="settings-text" id="localDataCounts">站点 … 个 · 线路 … 条 · 服务 … 个</p>
+        <p class="settings-text" id="localDataUpdated">上次更新：…</p>
+        <div id="updateProgressWrap" style="display:none;"><progress id="updateProgress" max="100" value="0"></progress> <span id="updateStatus"></span></div>
+        <p style="margin:10px 0 0;"><button id="updateDataBtn" class="primary-btn">更新本地数据</button></p>
+      </div>
+      <div class="settings-block">
+        <h4>关于</h4>
+        <div class="about-row"><span>应用</span><span>SG Bus 网页版</span></div>
+        <div class="about-row"><span>网站</span><a href="https://bus.0515364.xyz">bus.0515364.xyz</a></div>
+        <p class="settings-text">数据来源：新加坡陆路交通管理局 (LTA) DataMall</p>
+      </div>
+    </div>
     <div class="busstop-container" id="busstopContainer"></div>
     <div class="modal" id="busModal">
       <div class="modal-content">
@@ -511,6 +690,12 @@
         <div id="modalTabContents"></div>
       </div>
     </div>
+    <script src="js/mrt-data.js"></script>
+    <script src="js/mrt.js"></script>
+    <script src="js/transfer.js"></script>
+    <script src="js/transfer-ui.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/settings.js"></script>
     <script>
       // 常量定义
       const BUS_STOPS_URL = "json/busStops.json";
@@ -579,6 +764,7 @@
               fetch(BUS_ROUTES_URL).then(r => r.json()),
               fetch(BUS_SERVICES_URL).then(r => r.json())
           ]);
+          if (typeof rebuildRouteIndex === 'function') rebuildRouteIndex();
       }
       
       // API 调用函数
@@ -703,6 +889,14 @@
       }
       
       // 时间处理函数
+      // 拥挤度：SEA=有位 SDA=较挤 LSD=满员；车型：SD=单层 DD=双层 BD=铰接（和 Mac 版一致）
+      function loadText(load) {
+          return load === 'SEA' ? '有位' : load === 'SDA' ? '较挤' : load === 'LSD' ? '满员' : '';
+      }
+      function typeText(type) {
+          return type === 'SD' ? '单层' : type === 'DD' ? '双层' : type === 'BD' ? '铰接' : '';
+      }
+      // 每班车返回“时间 · 拥挤度 · 车型”，例如“10分钟 · 有位 · 双层”
       function getArrivalTimes(service) {
           const arrivalTimes = [];
           
@@ -713,13 +907,16 @@
                       const now = new Date();
                       const seconds = Math.round((arrivalTime - now) / 1000);
                       
+                      let t;
                       if (seconds > 30) {
-                          arrivalTimes.push(`${Math.round(seconds / 60)}分钟`);
+                          t = `${Math.round(seconds / 60)}分钟`;
                       } else if (seconds > 0) {
-                          arrivalTimes.push('即将到达');
+                          t = '即将到达';
                       } else {
-                          arrivalTimes.push('已离开');
+                          t = '已离开';
                       }
+                      const extra = [loadText(nextBus.Load), typeText(nextBus.Type)].filter(Boolean).join(' · ');
+                      arrivalTimes.push(extra ? `${t} · ${extra}` : t);
                   }
               });
           }
@@ -781,11 +978,12 @@
               document.getElementById('favoriteSection').style.display = 'block';
               document.getElementById('nearbySection').style.display = 'block';
               document.getElementById('searchSection').style.display = 'none';
-          } else {
+          } else if (currentView === 'search') {
               document.getElementById('favoriteSection').style.display = 'none';
               document.getElementById('nearbySection').style.display = 'none';
               document.getElementById('searchSection').style.display = 'block';
           }
+          // 地图 / 换乘 / 设置三个视图不走这里，各自管理显示
       }
         
       
@@ -830,7 +1028,7 @@
                       </h3>
                       <p class="busstop-info">
                           <svg class="ic icon-sm" aria-hidden="true"><use href="#i-minus-circle"/></svg> 
-                          <span>${bs.BusStopCode}</span>
+                          <span>${bs.BusStopCode}</span> ${mrtPillsHTML(bs)}
                           ${distanceText ? ` &nbsp;<svg class="ic icon-sm" aria-hidden="true"><use href="#i-location-arrow"/></svg> <span>${distanceText}</span>` : ''}
                           &nbsp;<svg class="ic icon-sm" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 
                           <span>${bs.RoadName}</span>
@@ -938,7 +1136,7 @@
                       </h3>
                       <p class="busstop-info">
                           <svg class="ic icon-sm" aria-hidden="true"><use href="#i-minus-circle"/></svg> 
-                          <span>${bs.BusStopCode}</span> &nbsp;
+                          <span>${bs.BusStopCode}</span> ${mrtPillsHTML(bs)} &nbsp;
                           <svg class="ic icon-sm" aria-hidden="true"><use href="#i-location-arrow"/></svg> 
                           <span>${Math.round(bs.distance || 0)}m</span> &nbsp;
                           <svg class="ic icon-sm" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 
@@ -1023,7 +1221,7 @@
                           </h3>
                           <p class="busstop-info">
                               <svg class="ic icon-sm" aria-hidden="true"><use href="#i-minus-circle"/></svg> 
-                              <span>${currentStop.BusStopCode}</span>
+                              <span>${currentStop.BusStopCode}</span> ${mrtPillsHTML(currentStop)}
                               ${distanceText}
                               &nbsp;<svg class="ic icon-sm" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 
                               <span>${currentStop.RoadName}</span>
@@ -1066,13 +1264,35 @@
           tabs.appendChild(tab2);
           contents.appendChild(content2);
       
+          const tab3 = document.createElement('button');
+          tab3.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 地图';
+          const content3 = document.createElement('div');
+          content3.className = 'tab-content';
+          content3.innerHTML = '<div id="modalMapView"></div>';
+          tabs.appendChild(tab3);
+          contents.appendChild(content3);
+      
+          // 地图标签第一次点开时才建地图（容器要先可见，Leaflet 才能算尺寸）
+          let modalMapInited = false;
+          async function initModalMap() {
+              if (modalMapInited) {
+                  if (window._modalMap) window._modalMap.invalidateSize();
+                  return;
+              }
+              modalMapInited = true;
+              const el = document.getElementById('modalMapView');
+              if (!el || typeof renderRouteMapOnMap !== 'function') return;
+              window._modalMap = await renderRouteMapOnMap(el, bus, bus.currentStopCode || null);
+          }
+      
           // 标签页切换逻辑
-          [tab1, tab2].forEach((btn, idx) => {
+          [tab1, tab2, tab3].forEach((btn, idx) => {
               btn.onclick = () => {
-                  [tab1, tab2].forEach(b => b.classList.remove('active'));
+                  [tab1, tab2, tab3].forEach(b => b.classList.remove('active'));
                   btn.classList.add('active');
                   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                   contents.children[idx].classList.add('active');
+                  if (idx === 2) initModalMap();
               };
           });
       
@@ -1134,7 +1354,7 @@
                   <div class="route-text">
                       <div class="route-info">
                           <span class="route-stop-clickable" data-stop="${stop.BusStopCode}" style="cursor: pointer; flex: 1;">
-                              ${stopEmoji}${stop.Description} (${stop.BusStopCode})
+                              ${stopEmoji}${stop.Description} (${stop.BusStopCode}) ${mrtPillsHTML(stop)}
                           </span>
                           <button class="route-refresh" data-stop="${stop.BusStopCode}" data-bus="${bus.ServiceNo}" data-direction="${bus.Direction}">
                               <svg class="ic" aria-hidden="true"><use href="#i-sync-alt"/></svg>
@@ -1185,10 +1405,12 @@
                       [service.NextBus, service.NextBus2, service.NextBus3].forEach(nb => {
                           if (nb && nb.EstimatedArrival) {
                               const mins = Math.round((new Date(nb.EstimatedArrival) - new Date()) / 60000);
-                              arrs.push(mins > 0 ? `${mins}分钟` : '即将到达');
+                              const t = mins > 0 ? `${mins}分钟` : '即将到达';
+                              const extra = [loadText(nb.Load), typeText(nb.Type)].filter(Boolean).join(' · ');
+                              arrs.push(extra ? `${t} · ${extra}` : t);
                           }
                       });
-                      timesHTML = `<span class="bus-number">${busNo}: </span>${arrs.join(', ')}`;
+                      timesHTML = `<span class="bus-number">${busNo}: </span>${arrs.join(' | ')}`;
                   }
                   timesDiv.innerHTML = timesHTML;
               } else {
@@ -1213,15 +1435,17 @@
           }
       }
       
-      // 事件监听器
-      document.getElementById('modalClose').onclick = () => {
+      // 事件监听器（关弹窗时把里面的地图实例也销毁，下次打开重建）
+      function closeBusModal() {
           document.getElementById('busModal').style.display = 'none';
-      };
+          if (window._modalMap) { window._modalMap.remove(); window._modalMap = null; }
+      }
+      document.getElementById('modalClose').onclick = () => closeBusModal();
       document.getElementById('busModal').addEventListener('click', e => {
-          if (e.target.id === 'busModal') document.getElementById('busModal').style.display = 'none';
+          if (e.target.id === 'busModal') closeBusModal();
       });
       document.addEventListener('keydown', e => {
-          if (e.key === 'Escape') document.getElementById('busModal').style.display = 'none';
+          if (e.key === 'Escape') closeBusModal();
       });
       
       
@@ -1314,7 +1538,7 @@
                       </h3>
                       <p class="busstop-info">
                           <svg class="ic icon-sm" aria-hidden="true"><use href="#i-minus-circle"/></svg> 
-                          <span>${bs.BusStopCode}</span>
+                          <span>${bs.BusStopCode}</span> ${mrtPillsHTML(bs)}
                           ${userPosition ? ` &nbsp;<svg class="ic icon-sm" aria-hidden="true"><use href="#i-location-arrow"/></svg> 
                           <span>${Math.round(bs.distance || 0)}m</span>` : ''}
                           &nbsp;<svg class="ic icon-sm" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 
@@ -1388,18 +1612,67 @@
       
         
       
-      // 视图控制函数
+      // 视图控制函数（首页 / 搜索 / 地图 / 换乘 / 设置，同一时间只显示一个）
+      function hideExtraSections() {
+          ['mapSection', 'transferSection', 'settingsSection'].forEach(id => {
+              document.getElementById(id).style.display = 'none';
+          });
+      }
+      function setNavActive(btnId) {
+          document.querySelectorAll('#navRow button').forEach(b => b.classList.toggle('active', b.id === btnId));
+      }
       function showSearchView() {
           document.getElementById('favoriteSection').style.display = 'none';
           document.getElementById('nearbySection').style.display = 'none';
           searchSection.style.display = 'block';
+          hideExtraSections();
       }
       
       function showDefaultView() {
           document.getElementById('favoriteSection').style.display = 'block';
           document.getElementById('nearbySection').style.display = 'block';
           searchSection.style.display = 'none';
+          hideExtraSections();
+          setNavActive('navHomeBtn');
       }
+      
+      function showMapView() {
+          currentView = 'map';
+          document.getElementById('favoriteSection').style.display = 'none';
+          document.getElementById('nearbySection').style.display = 'none';
+          searchSection.style.display = 'none';
+          hideExtraSections();
+          document.getElementById('mapSection').style.display = 'block';
+          setNavActive('navMapBtn');
+          if (typeof initMapTab === 'function') initMapTab();
+      }
+      
+      function showTransferView() {
+          currentView = 'transfer';
+          document.getElementById('favoriteSection').style.display = 'none';
+          document.getElementById('nearbySection').style.display = 'none';
+          searchSection.style.display = 'none';
+          hideExtraSections();
+          document.getElementById('transferSection').style.display = 'block';
+          setNavActive('navTransferBtn');
+      }
+      
+      function showSettingsView() {
+          currentView = 'settings';
+          document.getElementById('favoriteSection').style.display = 'none';
+          document.getElementById('nearbySection').style.display = 'none';
+          searchSection.style.display = 'none';
+          hideExtraSections();
+          document.getElementById('settingsSection').style.display = 'block';
+          setNavActive('navSettingsBtn');
+          if (typeof renderLocalDataInfo === 'function') renderLocalDataInfo();
+      }
+      
+      document.getElementById('navHomeBtn').onclick = () => { currentView = 'default'; showDefaultView(); renderAllSections(); };
+      document.getElementById('navMapBtn').onclick = () => showMapView();
+      document.getElementById('navTransferBtn').onclick = () => showTransferView();
+      document.getElementById('navSettingsBtn').onclick = () => showSettingsView();
+      if (typeof initTransferUI === 'function') initTransferUI();
       
       
       // 主初始化函数
@@ -1409,6 +1682,7 @@
               navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW 注册失败:', e));
           }
           await loadData();
+          if (typeof initSettings === 'function') initSettings();
           renderSearchHistory();
           
           let hasDataDisplayed = false;
@@ -1424,9 +1698,11 @@
           }, 3000);
       
       
-          // 自动刷新功能
+          // 自动刷新功能（开关和间隔走设置页，默认开、30 秒，和 Mac 版一致）
           function startAutoRefresh() {
               stopAutoRefresh();
+              if (typeof getAutoRefresh === 'function' && !getAutoRefresh()) return;
+              const interval = (typeof getRefreshInterval === 'function' ? getRefreshInterval() : 30) * 1000;
               autoRefreshTimer = setInterval(async () => {
                   if (refreshInProgress) return;
                   refreshInProgress = true;
@@ -1438,8 +1714,10 @@
                   } finally {
                       refreshInProgress = false;
                   }
-              }, 10000);
+              }, interval);
           }
+          // 设置页改了开关/间隔后调这个
+          window.applyAutoRefreshSettings = function () { startAutoRefresh(); };
           
           function stopAutoRefresh() {
               if (autoRefreshTimer) {
@@ -1507,7 +1785,7 @@
                                   </h3>
                                   <p class="busstop-info">
                                       <svg class="ic icon-sm" aria-hidden="true"><use href="#i-minus-circle"/></svg> 
-                                      <span>${s.BusStopCode}</span>
+                                      <span>${s.BusStopCode}</span> ${mrtPillsHTML(s)}
                                       ${distanceText}
                                       &nbsp;<svg class="ic icon-sm" aria-hidden="true"><use href="#i-map-marked-alt"/></svg> 
                                       <span>${s.RoadName}</span>
@@ -1577,7 +1855,7 @@
               const bs = busStops.find(b => b.BusStopCode === stopCode);
               
               if (bs) {
-                  document.getElementById('busModal').style.display = 'none';
+                  closeBusModal();
                   currentView = 'search';
                   showSearchView();
                   searchInput.value = stopCode;
