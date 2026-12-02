@@ -1177,7 +1177,11 @@
               grouped[f.BusStopCode].push(f.bus);
           });
           
-          for (const stopCode of Object.keys(grouped)) {
+          // 注意：站号是纯数字字符串，用对象分组后 Object.keys 会按数字升序排，
+        // 不能用它定顺序；必须按 favoriteBuses 里第一次出现的顺序排
+        const stopOrder = [];
+        favoriteBuses.forEach(f => { if (!stopOrder.includes(f.BusStopCode)) stopOrder.push(f.BusStopCode); });
+        for (const stopCode of stopOrder) {
               const bs = busStops.find(b => b.BusStopCode === stopCode);
               if (!bs) continue;
               
@@ -1852,7 +1856,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 13;
+          const APP_VERSION = 14;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
