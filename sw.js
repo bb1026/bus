@@ -2,7 +2,7 @@
 // 到站接口不缓存（要实时时间；Cloudflare Worker 那边自己有 20 秒缓存）。
 // 更新 index.html / JSON 后，把 CACHE 改名（如 sgbus-v4），旧缓存会在 activate 时删掉。
 // 新版本不自动接管：install 后停在 waiting，等页面通知用户、用户点“立即更新”后才切换。
-const CACHE = 'sgbus-v16'; // 改 CACHE 时同步改 index.html 里的 APP_VERSION（同一个号）
+const CACHE = 'sgbus-v17'; // 改 CACHE 时同步改 index.html 里的 APP_VERSION（同一个号）
 const CORE = [
   '/',
  '/index.html',

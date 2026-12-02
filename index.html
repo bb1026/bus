@@ -293,23 +293,30 @@
       }
       .modal-content {
       background: #fff;
-      padding: 22px;
+      padding: 0;
       border-radius: 18px;
       width: 90%;
       max-width: 500px;
       max-height: 85vh;
-      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
       }
-      /* 弹窗顶部（标题 + 方向切换 + 标签页）上下滑动时固定 */
+      /* 弹窗顶部（标题 + 方向切换 + 标签页）：固定在弹窗顶上不滚动，下方内容区自己滚 */
       .modal-sticky {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      flex-shrink: 0;
       background: #fff;
-      margin: -22px -22px 0;
       padding: 16px 22px 8px;
       border-radius: 18px 18px 0 0;
+      border-bottom: 1px solid #eef2f7;
+      }
+      /* 弹窗内容区：唯一可滚动的部分 */
+      #modalTabContents {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+      padding: 12px 22px 22px;
       }
       /* 方向切换（方向一 / 方向二） */
       .dir-switch {
@@ -1269,6 +1276,9 @@
               initFavoriteDrag(card);
 
               // 收藏的站名可点：点开看这个站的全部巴士
+              // 注意：只改 searchInput.value 不会触发 input 事件，搜索状态（和 × 按钮）就不同步，
+              // 会停留在上一次手动搜索的结果上；必须派发一次真正的 input 事件走正常搜索流程，
+              // 再渲染完整站点卡
               const nameEl = card.querySelector('.busstop-name');
               if (nameEl) {
                   nameEl.classList.add('clickable');
@@ -1276,7 +1286,7 @@
                       currentView = 'search';
                       showSearchView();
                       searchInput.value = stopCode;
-                      syncSearchClearBtn();
+                      searchInput.dispatchEvent(new Event('input'));
                       addSearchHistory(stopCode, 'stop');
                       await renderSearchResults([bs]);
                   };
@@ -1989,7 +1999,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 16;
+          const APP_VERSION = 17;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
@@ -2255,7 +2265,8 @@
                   currentView = 'search';
                   showSearchView();
                   searchInput.value = stopCode;
-                  syncSearchClearBtn();
+                  // 同收藏站名：只改 value 不触发 input 事件会不同步搜索状态，派发一次走正常流程
+                  searchInput.dispatchEvent(new Event('input'));
                   await renderSearchResults([bs]);
               }
           });
