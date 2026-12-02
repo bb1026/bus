@@ -4459,6 +4459,19 @@
     "LoopDesc": "Alps Ave"
   },
   {
+    "ServiceNo": "35A",
+    "Operator": "SBST",
+    "Direction": 1,
+    "Category": "TRUNK",
+    "OriginCode": "84009",
+    "DestinationCode": "96219",
+    "AM_Peak_Freq": "19-20",
+    "AM_Offpeak_Freq": "-",
+    "PM_Peak_Freq": "-",
+    "PM_Offpeak_Freq": "-",
+    "LoopDesc": ""
+  },
+  {
     "ServiceNo": "35M",
     "Operator": "SBST",
     "Direction": 1,
@@ -4468,7 +4481,7 @@
     "AM_Peak_Freq": "-",
     "AM_Offpeak_Freq": "-",
     "PM_Peak_Freq": "-",
-    "PM_Offpeak_Freq": "15-24",
+    "PM_Offpeak_Freq": "15-25",
     "LoopDesc": "Tanah Merah Ferry Rd"
   },
   {
@@ -4582,10 +4595,10 @@
     "Category": "FEEDER",
     "OriginCode": "53009",
     "DestinationCode": "53009",
-    "AM_Peak_Freq": "04-06",
+    "AM_Peak_Freq": "05-07",
     "AM_Offpeak_Freq": "05-12",
-    "PM_Peak_Freq": "06-06",
-    "PM_Offpeak_Freq": "06-14",
+    "PM_Peak_Freq": "06-08",
+    "PM_Offpeak_Freq": "07-13",
     "LoopDesc": "Shunfu Rd"
   },
   {
@@ -7156,10 +7169,10 @@
     "Category": "TRUNK",
     "OriginCode": "22009",
     "DestinationCode": "22009",
-    "AM_Peak_Freq": "06-08",
-    "AM_Offpeak_Freq": "05-17",
-    "PM_Peak_Freq": "07-10",
-    "PM_Offpeak_Freq": "10-16",
+    "AM_Peak_Freq": "05-06",
+    "AM_Offpeak_Freq": "04-12",
+    "PM_Peak_Freq": "06",
+    "PM_Offpeak_Freq": "09-15",
     "LoopDesc": "Nanyang Cres"
   },
   {
@@ -7300,9 +7313,9 @@
     "OriginCode": "25009",
     "DestinationCode": "25009",
     "AM_Peak_Freq": "-",
-    "AM_Offpeak_Freq": "30-30",
+    "AM_Offpeak_Freq": "27-30",
     "PM_Peak_Freq": "-",
-    "PM_Offpeak_Freq": "30-50",
+    "PM_Offpeak_Freq": "32-50",
     "LoopDesc": "Tuas Sth Ave 14"
   },
   {
@@ -7312,11 +7325,11 @@
     "Category": "TRUNK",
     "OriginCode": "25009",
     "DestinationCode": "25009",
-    "AM_Peak_Freq": "12-15",
-    "AM_Offpeak_Freq": "13-30",
-    "PM_Peak_Freq": "13-15",
-    "PM_Offpeak_Freq": "15-50",
-    "LoopDesc": "Tuas Sth Way"
+    "AM_Peak_Freq": "07-10",
+    "AM_Offpeak_Freq": "08-30",
+    "PM_Peak_Freq": "07-10",
+    "PM_Offpeak_Freq": "14-50",
+    "LoopDesc": "Tuas South Ave 5"
   },
   {
     "ServiceNo": "249",
@@ -7325,7 +7338,7 @@
     "Category": "TRUNK",
     "OriginCode": "22009",
     "DestinationCode": "22009",
-    "AM_Peak_Freq": "04-06",
+    "AM_Peak_Freq": "09-10",
     "AM_Offpeak_Freq": "07-16",
     "PM_Peak_Freq": "06-10",
     "PM_Offpeak_Freq": "10-20",
