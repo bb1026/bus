@@ -1781,7 +1781,7 @@
       document.getElementById('refreshBtn').onclick = () => {
           if (navigator.geolocation) {
               navigator.geolocation.getCurrentPosition(pos => {
-                  userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                  userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
                   renderAllSections();
               });
           }
@@ -1856,7 +1856,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 14;
+          const APP_VERSION = 15;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
@@ -1975,7 +1975,7 @@
           // 位置获取和初始渲染
           if (navigator.geolocation) {
               navigator.geolocation.getCurrentPosition(pos => {
-                  userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                  userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
                   renderAllSections();
                   hasDataDisplayed = true;
                   startAutoRefresh();

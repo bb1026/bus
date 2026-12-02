@@ -40,6 +40,16 @@ function stopPinIcon(selected) {
     });
 }
 
+// 我的位置：蓝色圆点（带白边），和地图 App 里的一样
+function myLocationIcon() {
+    return L.divIcon({
+        className: 'sgbus-myloc',
+        html: `<div style="width:18px;height:18px;border-radius:50%;background:#007bff;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+    });
+}
+
 // 橙色实时巴士标记
 function liveBusIcon() {
     return L.divIcon({
@@ -66,7 +76,21 @@ function liveBusCoords(arrivalData, serviceNo) {
 
 // ---------------- 地图页 ----------------
 
-const mapTab = { map: null, markers: [], selectedCode: null, exploreCenter: null, radius: 1000, exploreTimer: null, inited: false };
+const mapTab = { map: null, markers: [], selectedCode: null, exploreCenter: null, radius: 1000, exploreTimer: null, inited: false, myLoc: null, myLocCircle: null };
+
+// 在地图上画出 / 更新我的位置（蓝色圆点 + 精度圈）；位置没拿到时不画
+function updateMyLocationMarker() {
+    const L = window.L;
+    if (!mapTab.map || !L || !userPosition) return;
+    const latlng = [userPosition.lat, userPosition.lng];
+    if (mapTab.myLoc) mapTab.myLoc.setLatLng(latlng);
+    else mapTab.myLoc = L.marker(latlng, { icon: myLocationIcon(), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(mapTab.map);
+    const acc = userPosition.acc;
+    if (acc && isFinite(acc)) {
+        if (mapTab.myLocCircle) mapTab.myLocCircle.setLatLng(latlng).setRadius(acc);
+        else mapTab.myLocCircle = L.circle(latlng, { radius: acc, color: '#007bff', weight: 1, fillColor: '#007bff', fillOpacity: 0.15, interactive: false }).addTo(mapTab.map);
+    }
+}
 
 function mapStopsAround(center, radius, limit) {
     return busStops
@@ -93,6 +117,7 @@ async function refreshMapPins() {
     });
     const chip = document.getElementById('mapExploreChip');
     if (chip) chip.style.display = mapTab.exploreCenter ? 'flex' : 'none';
+    updateMyLocationMarker();
 }
 
 async function showMapStopCard(bs, arrivalData) {
