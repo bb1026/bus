@@ -113,9 +113,10 @@
       font-weight: 700;
       color: #007bff;
       display: inline-block;
-      width: 150px;
+      min-width: 150px;
       text-align: right;
       vertical-align: middle;
+      white-space: nowrap;
       }
       .bus-time-sub, .bus-dest { 
       font-size: 14px; 
@@ -260,6 +261,7 @@
       border-radius: 12px;
       margin: 6px 0;
       cursor: pointer;
+      word-break: keep-all;
       }
       /* 分隔线 */
       .separator {
@@ -1999,7 +2001,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 17;
+          const APP_VERSION = 18;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
