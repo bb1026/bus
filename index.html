@@ -297,10 +297,51 @@
       border-radius: 18px;
       width: 90%;
       max-width: 500px;
-      max-height: 500px;
+      max-height: 85vh;
       overflow: auto;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
       }
+      /* 弹窗顶部（标题 + 方向切换 + 标签页）上下滑动时固定 */
+      .modal-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      margin: -22px -22px 0;
+      padding: 16px 22px 8px;
+      border-radius: 18px 18px 0 0;
+      }
+      /* 方向切换（方向一 / 方向二） */
+      .dir-switch {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 10px;
+      background: #eef2f7;
+      border-radius: 999px;
+      padding: 4px;
+      }
+      .dir-switch button {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      font-size: 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #5b6b7a;
+      box-shadow: none;
+      cursor: pointer;
+      }
+      .dir-switch button.active {
+      background: #fff;
+      color: #007bff;
+      box-shadow: 0 1px 4px rgba(15, 31, 46, 0.12);
+      }
+      /* 收藏的站名可点 */
+      .busstop-name.clickable { cursor: pointer; }
+      /* 路线图当前站加粗 */
+      .route-stop.current .route-stop-clickable { font-weight: 700; }
       .modal-close {
       float: right;
       cursor: pointer;
@@ -479,6 +520,10 @@
         html:not([data-theme="light"]) .tab { background: #121212; }
         html:not([data-theme="light"]) .tab button { color: #9aa7b4; }
         html:not([data-theme="light"]) .tab button.active { background: #2a3644; color: #7fb3ff; }
+        html:not([data-theme="light"]) .modal-sticky { background: #1e1e1e; }
+        html:not([data-theme="light"]) .dir-switch { background: #121212; }
+        html:not([data-theme="light"]) .dir-switch button { color: #9aa7b4; }
+        html:not([data-theme="light"]) .dir-switch button.active { background: #2a3644; color: #7fb3ff; }
         html:not([data-theme="light"]) .op-table td, html:not([data-theme="light"]) .op-table th { border-color: #444; }
         html:not([data-theme="light"]) .op-table th { background: #0b3d6e; }
         html:not([data-theme="light"]) .separator { border-top-color: #333; }
@@ -502,6 +547,10 @@
         html[data-theme="dark"] .tab { background: #121212; }
         html[data-theme="dark"] .tab button { color: #9aa7b4; }
         html[data-theme="dark"] .tab button.active { background: #2a3644; color: #7fb3ff; }
+        html[data-theme="dark"] .modal-sticky { background: #1e1e1e; }
+        html[data-theme="dark"] .dir-switch { background: #121212; }
+        html[data-theme="dark"] .dir-switch button { color: #9aa7b4; }
+        html[data-theme="dark"] .dir-switch button.active { background: #2a3644; color: #7fb3ff; }
         html[data-theme="dark"] .op-table td, html[data-theme="dark"] .op-table th { border-color: #444; }
         html[data-theme="dark"] .op-table th { background: #0b3d6e; }
         html[data-theme="dark"] .separator { border-top-color: #333; }
@@ -768,9 +817,11 @@
     <div class="busstop-container" id="busstopContainer"></div>
     <div class="modal" id="busModal">
       <div class="modal-content">
-        <span class="modal-close" id="modalClose">&times;</span>
-        <h3 id="modalBusNo"></h3>
-        <div class="tab" id="modalTabs"></div>
+        <div class="modal-sticky">
+          <span class="modal-close" id="modalClose">&times;</span>
+          <h3 id="modalBusNo"></h3>
+          <div class="tab" id="modalTabs"></div>
+        </div>
         <div id="modalTabContents"></div>
       </div>
     </div>
@@ -1216,6 +1267,21 @@
               
               section.appendChild(card);
               initFavoriteDrag(card);
+
+              // 收藏的站名可点：点开看这个站的全部巴士
+              const nameEl = card.querySelector('.busstop-name');
+              if (nameEl) {
+                  nameEl.classList.add('clickable');
+                  nameEl.onclick = async () => {
+                      currentView = 'search';
+                      showSearchView();
+                      searchInput.value = stopCode;
+                      syncSearchClearBtn();
+                      addSearchHistory(stopCode, 'stop');
+                      await renderSearchResults([bs]);
+                  };
+              }
+
               const listDiv = card.querySelector('.bus-list');
               
               // 渲染收藏的巴士项目
@@ -1377,8 +1443,43 @@
       }
       
       // 模态框函数
+      // 按巴士号 + 方向取起终点站名（兼容 Origin/Destination 与 OriginName/DestinationName 两种字段）
+      function getBusRouteNames(bus) {
+          let originName = bus.Origin || bus.OriginName || '';
+          let destName = bus.Destination || bus.DestinationName || '';
+          if (!originName || !destName) {
+              const svc = busServices.find(s => s.ServiceNo === bus.ServiceNo && s.Direction === bus.Direction);
+              if (svc) {
+                  if (!originName) { const o = busStops.find(bs => bs.BusStopCode === svc.OriginCode); if (o) originName = o.Description; }
+                  if (!destName) { const d = busStops.find(bs => bs.BusStopCode === svc.DestinationCode); if (d) destName = d.Description; }
+              }
+          }
+          return { originName, destName };
+      }
+
+      // 按方向造一个弹窗用的 bus 对象（保留 currentStopCode，方便路线图里标红当前站）
+      function buildBusForDirection(serviceNo, direction, currentStopCode) {
+          const svc = busServices.find(s => s.ServiceNo === serviceNo && s.Direction === direction);
+          const originStop = svc ? busStops.find(bs => bs.BusStopCode === svc.OriginCode) : null;
+          const destStop = svc ? busStops.find(bs => bs.BusStopCode === svc.DestinationCode) : null;
+          const originStopData = busRoutes.find(r => r.ServiceNo === serviceNo && r.Direction === direction && r.StopSequence === 1);
+          const b = {
+              ServiceNo: serviceNo,
+              Direction: direction,
+              Origin: originStop ? originStop.Description : '',
+              Destination: destStop ? destStop.Description : '',
+              OriginName: originStop ? originStop.Description : '',
+              DestinationName: destStop ? destStop.Description : '',
+              ...getBusOperatingHours(originStopData)
+          };
+          if (currentStopCode) b.currentStopCode = currentStopCode;
+          return b;
+      }
+
       function showBusModal(bus, activeTabIndex = 0) {
           const modal = document.getElementById('busModal');
+          // 切换方向会重建弹窗，先清掉旧的地图实例，避免残留
+          if (window._modalMap) { window._modalMap.remove(); window._modalMap = null; }
           
           let currentStopInfo = '';
           if (bus.currentStopCode) {
@@ -1408,6 +1509,17 @@
               }
           }
           
+          const { originName, destName } = getBusRouteNames(bus);
+          const routeLabel = (originName && destName) ? `${originName} → ${destName}` : '';
+
+          // 该巴士号有几个方向（来回两个方向才显示切换）
+          const allDirs = [...new Set(busRoutes.filter(r => r.ServiceNo === bus.ServiceNo).map(r => r.Direction))].sort((a, b) => a - b);
+          const dirSwitchHTML = allDirs.length > 1 ? `
+              <div class="dir-switch" id="modalDirSwitch">
+                  ${allDirs.map((d, i) => `<button data-dir="${d}" class="${d === bus.Direction ? 'active' : ''}">方向${i + 1}</button>`).join('')}
+              </div>
+          ` : '';
+
           document.getElementById('modalBusNo').innerHTML = `
               <div style="margin-bottom: 15px;">
                   ${currentStopInfo}
@@ -1415,9 +1527,24 @@
                       <div class="text-bold-lg">
                           <svg class="ic icon-lg" aria-hidden="true"><use href="#i-bus"/></svg> ${bus.ServiceNo}
                       </div>
+                      ${routeLabel ? `<div style="font-size: 14px; color: #5b6b7a; margin-top: 6px;"><svg class="ic icon-sm" aria-hidden="true"><use href="#i-map-marker-alt"/></svg> ${routeLabel}</div>` : ''}
                   </div>
+                  ${dirSwitchHTML}
               </div>
           `;
+
+          // 方向切换：保持当前标签页，重建弹窗
+          let curTab = activeTabIndex;
+          const dirSwitch = document.getElementById('modalDirSwitch');
+          if (dirSwitch) {
+              dirSwitch.querySelectorAll('button').forEach(btn => {
+                  btn.onclick = () => {
+                      const d = parseInt(btn.dataset.dir, 10);
+                      if (d === bus.Direction) return;
+                      showBusModal(buildBusForDirection(bus.ServiceNo, d, bus.currentStopCode), curTab);
+                  };
+              });
+          }
           
           const tabs = document.getElementById('modalTabs');
           const contents = document.getElementById('modalTabContents');
@@ -1469,6 +1596,7 @@
                   btn.classList.add('active');
                   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                   contents.children[idx].classList.add('active');
+                  curTab = idx;
                   if (idx === 2) initModalMap();
               };
           });
@@ -1476,6 +1604,8 @@
           // 设置默认激活的标签页
           if (activeTabIndex === 1) {
               tab2.click();
+          } else if (activeTabIndex === 2) {
+              tab3.click();
           } else {
               tab1.click();
           }
@@ -1522,12 +1652,16 @@
               return `<div class="route-map"><p>暂无路线信息</p></div>`;
           }
           
+          // 当前站（从哪个站打开弹窗）标红；当前站不在这条路线上时，退回离用户最近的站
+          const currentOnRoute = bus.currentStopCode && validRoutes.some(r => r.BusStopCode === bus.currentStopCode);
           return `<div class="route-map">${validRoutes.map((route, i) => {
               const stop = busStops.find(bs => bs.BusStopCode === route.BusStopCode);
-              const isCurrentStop = stop.BusStopCode === nearestStopCode;
+              const isCurrentStop = currentOnRoute
+                  ? stop.BusStopCode === bus.currentStopCode
+                  : stop.BusStopCode === nearestStopCode;
               const stopEmoji = isCurrentStop ? "🔴 " : "🔵 ";
               
-              return `<div class="route-stop">
+              return `<div class="route-stop${isCurrentStop ? ' current' : ''}">
                   <div class="route-text">
                       <div class="route-info">
                           <span class="route-stop-clickable" data-stop="${stop.BusStopCode}" style="cursor: pointer; flex: 1;">
@@ -1641,46 +1775,45 @@
               return;
           }
           
-          const directions = [...new Set(routes.map(r => r.Direction))];
-          
-          for (const direction of directions) {
+          // 同一巴士号的来回两个方向整合成一张卡：双向用 ↔，单向用 →
+          const directions = [...new Set(routes.map(r => r.Direction))].sort((a, b) => a - b);
+          const dirInfo = directions.map(direction => {
               const svc = busServices.find(s => s.ServiceNo === busCode && s.Direction === direction);
               const originStop = busStops.find(bs => bs.BusStopCode === svc?.OriginCode);
               const destStop = busStops.find(bs => bs.BusStopCode === svc?.DestinationCode);
-              const originName = originStop ? originStop.Description : '未知起点';
-              const destName = destStop ? destStop.Description : '未知终点';
-              
-              const card = document.createElement('div');
-              card.className = 'busstop-card';
-              card.innerHTML = `
-                  <div class="busstop-header">
-                      <h3><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg> ${busCode}<br>
-                      <svg class="ic" aria-hidden="true"><use href="#i-map-marker-alt"/></svg> ${originName} <svg class="ic" aria-hidden="true"><use href="#i-long-arrow-alt-right"/></svg> ${destName}</h3>
-                  </div>
-                  <div class="separator"></div>
-                  <div class="bus-list show"></div>
-              `;
-              
-              const listDiv = card.querySelector('.bus-list');
-              const busDiv = document.createElement('div');
-              busDiv.className = 'bus-item';
-              busDiv.innerHTML = `<span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg> 点击查看路线图</span>`;
-              
-              busDiv.onclick = () => {
-                  const originStopData = busRoutes.find(r => r.ServiceNo === busCode && r.Direction === direction && r.StopSequence === 1);
-                  const tempBus = {
-                      ServiceNo: busCode,
-                      Direction: direction,
-                      OriginName: originName,
-                      DestinationName: destName,
-                      ...getBusOperatingHours(originStopData)
-                  };
-                  showBusModal(tempBus, 1);
+              return {
+                  direction,
+                  originName: originStop ? originStop.Description : '未知起点',
+                  destName: destStop ? destStop.Description : '未知终点'
               };
-              
-              listDiv.appendChild(busDiv);
-              section.appendChild(card);
-          }
+          });
+          const routeLabel = dirInfo.length > 1
+              ? `${dirInfo[0].originName} ↔ ${dirInfo[0].destName}`
+              : `${dirInfo[0].originName} → ${dirInfo[0].destName}`;
+          
+          const card = document.createElement('div');
+          card.className = 'busstop-card';
+          card.innerHTML = `
+              <div class="busstop-header">
+                  <h3><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg> ${busCode}<br>
+                  <svg class="ic" aria-hidden="true"><use href="#i-map-marker-alt"/></svg> ${routeLabel}</h3>
+              </div>
+              <div class="separator"></div>
+              <div class="bus-list show"></div>
+          `;
+          
+          const listDiv = card.querySelector('.bus-list');
+          const busDiv = document.createElement('div');
+          busDiv.className = 'bus-item';
+          busDiv.innerHTML = `<span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg> 点击查看路线图</span>`;
+          
+          busDiv.onclick = () => {
+              // 点进弹窗默认方向一，弹窗顶部可切方向二
+              showBusModal(buildBusForDirection(busCode, dirInfo[0].direction), 1);
+          };
+          
+          listDiv.appendChild(busDiv);
+          section.appendChild(card);
       }
       
       async function renderSearchResults(stops) {
@@ -1856,7 +1989,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 15;
+          const APP_VERSION = 16;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
