@@ -26,6 +26,63 @@ function getSearchHistoryLimit() {
     return [5, 10, 15, 20].includes(v) ? v : 5;
 }
 
+// 数据备份：导出收藏 + 设置成一个 JSON 文件；导入时校验后恢复
+function exportBackup() {
+    const favs = (typeof favoriteBuses !== 'undefined' && Array.isArray(favoriteBuses)) ? favoriteBuses : [];
+    const data = {
+        app: 'sgbus',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        favorites: favs,
+        settings: {
+            appearance: getAppearance(),
+            autoRefresh: getAutoRefresh(),
+            refreshInterval: getRefreshInterval(),
+            silentUpdate: getSilentUpdate(),
+            searchHistoryLimit: getSearchHistoryLimit()
+        }
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    a.href = url;
+    a.download = `sgbus-backup-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function importBackup(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const data = JSON.parse(reader.result);
+            if (!data || data.app !== 'sgbus' || !Array.isArray(data.favorites)) throw new Error('bad file');
+            const favs = data.favorites.filter(f => f && typeof f.BusStopCode === 'string' && f.BusStopCode && f.bus && typeof f.bus.ServiceNo === 'string' && f.bus.ServiceNo);
+            localStorage.setItem('favoriteBuses', JSON.stringify(favs));
+            if (typeof favoriteBuses !== 'undefined') favoriteBuses = favs;
+            const s = data.settings || {};
+            if (['auto', 'light', 'dark'].includes(s.appearance)) localStorage.setItem(APPEARANCE_KEY, s.appearance);
+            if (typeof s.autoRefresh === 'boolean') localStorage.setItem(AUTO_REFRESH_KEY, s.autoRefresh ? '1' : '0');
+            if ([15, 30, 60].includes(s.refreshInterval)) localStorage.setItem(REFRESH_INTERVAL_KEY, String(s.refreshInterval));
+            if (typeof s.silentUpdate === 'boolean') localStorage.setItem(SILENT_UPDATE_KEY, s.silentUpdate ? '1' : '0');
+            if ([5, 10, 15, 20].includes(s.searchHistoryLimit)) localStorage.setItem(HISTORY_LIMIT_KEY, String(s.searchHistoryLimit));
+            applyAppearance();
+            initSettings();
+            if (typeof applyAutoRefreshSettings === 'function') applyAutoRefreshSettings();
+            if (typeof renderAllSections === 'function') renderAllSections();
+            alert(`已导入：${favs.length} 条收藏，设置已恢复。`);
+        } catch (e) {
+            alert('导入失败：这个文件不是 SG Bus 的备份，或者文件坏了。');
+        }
+    };
+    reader.onerror = () => alert('导入失败：读不到这个文件。');
+    reader.readAsText(file);
+}
+
 // 外观：跟随系统 = 不写 data-theme（走 prefers-color-scheme）；浅色/深色 = 写死
 function applyAppearance() {
     const mode = getAppearance();
@@ -185,6 +242,19 @@ function initSettings() {
             if (silentToggle.checked && typeof window.applyPendingUpdate === 'function') {
                 window.applyPendingUpdate();
             }
+        };
+    }
+    // 数据备份：导出 / 导入
+    const exportBtn = document.getElementById('exportBackupBtn');
+    if (exportBtn) exportBtn.onclick = () => exportBackup();
+    const importBtn = document.getElementById('importBackupBtn');
+    const importInput = document.getElementById('importBackupInput');
+    if (importBtn && importInput) {
+        importBtn.onclick = () => importInput.click();
+        importInput.onchange = () => {
+            const file = importInput.files && importInput.files[0];
+            importInput.value = ''; // 同一个文件下次还能再选
+            if (file) importBackup(file);
         };
     }
     renderLocalDataInfo();

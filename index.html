@@ -814,6 +814,16 @@
         <p class="settings-hint" id="historyLimitHint">搜索历史最多保存 5 条。</p>
       </div>
       <div class="settings-block">
+        <h4>数据备份</h4>
+        <p class="settings-text">把收藏的巴士和设置存成一个文件，清理浏览器、换设备或换客户端后可以再导回来。</p>
+        <p style="margin:10px 0 0; display:flex; gap:8px;">
+          <button id="exportBackupBtn" class="primary-btn">导出备份</button>
+          <button id="importBackupBtn" class="primary-btn">导入备份</button>
+        </p>
+        <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none">
+        <p class="settings-hint">导出的文件里只有收藏和设置，不含本地巴士数据；导入会替换当前收藏和设置。</p>
+      </div>
+      <div class="settings-block">
         <h4>应用更新</h4>
         <label class="settings-toggle"><input type="checkbox" id="silentUpdateToggle"> 静默更新</label>
         <p class="settings-hint">打开后，有新版本时自动更新，不再弹出提示。默认关闭，每次更新都会先通知。</p>
@@ -2024,7 +2034,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 19;
+          const APP_VERSION = 20;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
