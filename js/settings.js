@@ -4,6 +4,7 @@
 const APPEARANCE_KEY = 'sgbus-appearance';       // 'auto' | 'light' | 'dark'
 const AUTO_REFRESH_KEY = 'sgbus-auto-refresh';   // '1' | '0'
 const REFRESH_INTERVAL_KEY = 'sgbus-refresh-interval'; // 15 | 30 | 60（秒）
+const HISTORY_LIMIT_KEY = 'sgbus-search-history-limit'; // 5 | 10 | 15 | 20（条），默认 5
 const DATA_UPDATED_KEY = 'sgbus-data-updated-at';
 const SILENT_UPDATE_KEY = 'sgbus-silent-update'; // '1' | '0'，默认开：发现新版直接更新，不弹横幅
 
@@ -19,6 +20,10 @@ function getSilentUpdate() {
 function getRefreshInterval() {
     const v = parseInt(localStorage.getItem(REFRESH_INTERVAL_KEY) || '30', 10);
     return [15, 30, 60].includes(v) ? v : 30;
+}
+function getSearchHistoryLimit() {
+    const v = parseInt(localStorage.getItem(HISTORY_LIMIT_KEY) || '5', 10);
+    return [5, 10, 15, 20].includes(v) ? v : 5;
 }
 
 // 外观：跟随系统 = 不写 data-theme（走 prefers-color-scheme）；浅色/深色 = 写死
@@ -147,6 +152,29 @@ function initSettings() {
         });
     }
     syncIntervalUI();
+    // 搜索历史条数：5 / 10 / 15 / 20，默认 5；改小后立即把已存的历史裁到新上限
+    const historyLimitSeg = document.getElementById('historyLimitSeg');
+    const syncHistoryLimitUI = () => {
+        const lim = getSearchHistoryLimit();
+        if (historyLimitSeg) {
+            historyLimitSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', parseInt(b.dataset.limit, 10) === lim));
+        }
+        const hint = document.getElementById('historyLimitHint');
+        if (hint) hint.textContent = `搜索历史最多保存 ${lim} 条。`;
+    };
+    if (historyLimitSeg) {
+        historyLimitSeg.querySelectorAll('button').forEach(b => {
+            b.onclick = () => {
+                localStorage.setItem(HISTORY_LIMIT_KEY, b.dataset.limit);
+                if (typeof readSearchHistory === 'function' && typeof saveSearchHistory === 'function') {
+                    saveSearchHistory(readSearchHistory().slice(0, getSearchHistoryLimit()));
+                }
+                syncHistoryLimitUI();
+                if (typeof renderSearchHistory === 'function') renderSearchHistory();
+            };
+        });
+    }
+    syncHistoryLimitUI();
     // 静默更新开关：打开后有新版本自动更新，不弹横幅
     const silentToggle = document.getElementById('silentUpdateToggle');
     if (silentToggle) {
@@ -165,5 +193,5 @@ function initSettings() {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { getAppearance, getAutoRefresh, getRefreshInterval, getSilentUpdate, applyAppearance, formatUpdateTime };
+    module.exports = { getAppearance, getAutoRefresh, getRefreshInterval, getSearchHistoryLimit, getSilentUpdate, applyAppearance, formatUpdateTime };
 }

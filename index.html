@@ -804,6 +804,16 @@
         <p class="settings-hint" id="intervalHint">每 30 秒刷新一次到站时间。</p>
       </div>
       <div class="settings-block">
+        <h4>搜索历史</h4>
+        <div class="seg" id="historyLimitSeg">
+          <button data-limit="5">5 条</button>
+          <button data-limit="10">10 条</button>
+          <button data-limit="15">15 条</button>
+          <button data-limit="20">20 条</button>
+        </div>
+        <p class="settings-hint" id="historyLimitHint">搜索历史最多保存 5 条。</p>
+      </div>
+      <div class="settings-block">
         <h4>应用更新</h4>
         <label class="settings-toggle"><input type="checkbox" id="silentUpdateToggle"> 静默更新</label>
         <p class="settings-hint">打开后，有新版本时自动更新，不再弹出提示。默认关闭，每次更新都会先通知。</p>
@@ -864,7 +874,7 @@
           localStorage.setItem('favoriteBuses', JSON.stringify(favoriteBuses)); 
       }
       
-      // 搜索历史（最近 10 条，存在 localStorage）
+      // 搜索历史（条数在设置里选，默认 5 条，存在 localStorage）
       const SEARCH_HISTORY_KEY = 'sgbus-search-history';
       function readSearchHistory() {
           try {
@@ -876,7 +886,8 @@
       function addSearchHistory(code, type) {
           const h = readSearchHistory().filter(x => !(x.code === code && x.type === type));
           h.unshift({ code, type });
-          saveSearchHistory(h.slice(0, 10));
+          const limit = (typeof getSearchHistoryLimit === 'function') ? getSearchHistoryLimit() : 5;
+          saveSearchHistory(h.slice(0, limit));
       }
       function renderSearchHistory() {
           const section = document.getElementById('historySection');
@@ -1990,10 +2001,22 @@
           if (typeof renderLocalDataInfo === 'function') renderLocalDataInfo();
       }
       
-      document.getElementById('navHomeBtn').onclick = () => { currentView = 'default'; showDefaultView(); renderAllSections(); };
-      document.getElementById('navMapBtn').onclick = () => showMapView();
-      document.getElementById('navTransferBtn').onclick = () => showTransferView();
-      document.getElementById('navSettingsBtn').onclick = () => showSettingsView();
+      // 点底部导航时清掉搜索框：走 input 事件，和点 × 清除同一条路（回到首页并刷新）
+      function clearSearchBox() {
+          if (searchInput && searchInput.value) {
+              searchInput.value = '';
+              searchInput.dispatchEvent(new Event('input'));
+              return true;
+          }
+          return false;
+      }
+      document.getElementById('navHomeBtn').onclick = () => {
+          if (clearSearchBox()) return; // 刚清过搜索框，input 事件里已经回到首页并刷新了
+          currentView = 'default'; showDefaultView(); renderAllSections();
+      };
+      document.getElementById('navMapBtn').onclick = () => { clearSearchBox(); showMapView(); };
+      document.getElementById('navTransferBtn').onclick = () => { clearSearchBox(); showTransferView(); };
+      document.getElementById('navSettingsBtn').onclick = () => { clearSearchBox(); showSettingsView(); };
       if (typeof initTransferUI === 'function') initTransferUI();
       
       
@@ -2001,7 +2024,7 @@
       (async function () {
           // 注册 Service Worker（离线缓存 + PWA）；发现新版本时弹横幅，用户确认后切换并刷新
           // APP_VERSION 是当前页面的版本号，和 sw.js 里的 CACHE 号保持一致（部署改版时一起改）
-          const APP_VERSION = 18;
+          const APP_VERSION = 19;
           if ('serviceWorker' in navigator) {
               let updateWaitingWorker = null;
               let updateConfirmed = false;
